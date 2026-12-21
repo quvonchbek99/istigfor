@@ -38,6 +38,7 @@ PRO — BIR MARTA TO‘LOV, UMRBOD (OBUNA EMAS)
 • 40 000 va 100 000 marra, to‘liq statistika: rekordlar, oylik hisob, har bir duo bo‘yicha jami, 30 kunlik va 12 oylik grafik.
 • Kunlik eslatma va 5 xil rang.
 • Bulutda saqlash: telefon almashsa ham hisob yo‘qolmaydi, saytda ham ko‘rinadi.
+Pro'ni sotib olishdan oldin 3 kun bepul sinab ko‘rish mumkin.
 
 QULAYLIKLAR
 • Internetsiz ishlaydi.
@@ -48,7 +49,7 @@ QULAYLIKLAR
 Alloh barchamizning istig‘forlarimizni qabul qilsin.
 
 **Bu versiyada nima yangi** (500):
-Yangi menyu: Tasbeh · Hisob · Profil. Google yoki pochta bilan akkaunt. Istig‘for Pro: ovoz bilan sanash, 40 000 marra va to‘liq statistika, kunlik eslatma va ranglar, bulutda saqlash.
+Yangi menyu: Tasbeh · Hisob · Profil. Google yoki pochta bilan akkaunt. Istig‘for Pro (3 kun bepul sinov): ovoz bilan sanash, 40 000 marra va to‘liq statistika, kunlik eslatma va ranglar, bulutda saqlash.
 
 ## English (en-US)
 
@@ -76,6 +77,7 @@ PRO — ONE-TIME PURCHASE, LIFETIME (NO SUBSCRIPTION)
 • 40,000 and 100,000 goals and full statistics: records, monthly totals, per-supplication totals, 30-day and 12-month charts.
 • Daily reminder and 5 color themes.
 • Cloud backup: keep your counts when you change phones, and see them on the website.
+Try Pro free for 3 days before buying.
 
 ALSO
 • Works offline. Optional Google or email account. Light and dark themes. No ads.
