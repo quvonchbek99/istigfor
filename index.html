@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Istig‘for duolarini sanash uchun tasbeh: 33 lik davralar, 40 000 marra, kunlik hisob va statistika.">
 <title>Istig‘for sanagichi</title>
@@ -37,13 +37,19 @@
    Maket: chapda tasbeh (sanash), o‘ngda hisob va ma’lumot;
           telefonda hammasi bitta ustunda, tasbeh tepada.
    ====================================================================== */
+/* Asosiy rang (aksent) foydalanuvchi tanlagan rangga qarab o‘zgaradi:
+   --aksent-kun — kunduzgi mavzudagi, --aksent-tun — tungi mavzudagi qiymati.
+   (O‘zgaruvchi nomi tarixan --yashil, chunki odatiy rang — zumrad yashil.) */
 :root {
+  --aksent-kun: #007a5e;  /* zumrad */
+  --aksent-tun: #34a886;
   --fon:    #edf2ef;  /* sahifa foni: tong oldi osmoni kabi och yashil-kulrang */
   --sirt:   #fbfcfb;  /* panellar va tugmalar foni */
   --matn:   #14231e;  /* asosiy matn */
   --xira:   #56665f;  /* ikkinchi darajali (xira) matn */
-  --yashil: #007a5e;  /* asosiy rang: zumrad yashil */
+  --yashil: var(--aksent-kun);  /* asosiy rang */
   --oltin:  #a8761c;  /* davra tugaganda va tasbeh boshi uchun */
+  --oltin-matn: #7a5410;  /* Pro belgisi va tugmasi (oltin rangda o‘qiladigan matn) */
   --xavf:   #a63f2b;  /* faqat "o‘chirish" kabi xavfli amallar uchun */
 
   /* Yordamchi ranglar yuqoridagilarni aralashtirib olinadi */
@@ -51,6 +57,7 @@
   --bosh-dona:   color-mix(in oklab, var(--matn) 20%, var(--sirt));
   --yashil-och:  color-mix(in oklab, var(--yashil) 11%, var(--sirt));
   --yashil-xira: color-mix(in oklab, var(--yashil) 40%, var(--sirt));
+  --oltin-och:   color-mix(in oklab, var(--oltin) 16%, var(--sirt));
 
   --shrift-sarlavha: "El Messiri", "Segoe UI", system-ui, sans-serif;
   --shrift-matn: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
@@ -60,21 +67,31 @@
   color-scheme: light;
 }
 
-/* Tungi rejim: telefon yoki kompyuter qorong‘i rejimda bo‘lsa */
+/* Pro ranglari (Profil → Ko‘rinish). Har biri kunduzgi va tungi mavzuda matn uchun yetarli
+   darajada aniq (kontrast 4,5:1 dan yuqori) tanlangan */
+:root[data-rang="feruza"]   { --aksent-kun: #006f88; --aksent-tun: #3cb2cb; }
+:root[data-rang="lojuvard"] { --aksent-kun: #3553b5; --aksent-tun: #8ea6f2; }
+:root[data-rang="binafsha"] { --aksent-kun: #7043a6; --aksent-tun: #ba9af0; }
+:root[data-rang="anor"]     { --aksent-kun: #ad2f4c; --aksent-tun: #f08ba1; }
+
+/* Tungi mavzu ranglari. Uch holatda yoqiladi:
+   1) foydalanuvchi Profil → Ko‘rinish'da «Tungi»ni tanlasa (data-mavzu="tun");
+   2) «Avto» tanlangan va telefon/kompyuter qorong‘i rejimda bo‘lsa;
+   3) sayt ochilgan muhit qorong‘i mavzuni o‘zi tanlasa (data-theme="dark"). */
+:root[data-mavzu="tun"],
+:root[data-theme="dark"]:not([data-mavzu="kun"]) {
+  --fon: #0b1412; --sirt: #12201c; --matn: #e3ece8; --xira: #93a59e;
+  --yashil: var(--aksent-tun); --oltin: #e2b45d; --oltin-matn: #e2b45d; --xavf: #e8846f;
+  --soya: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 32px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-mavzu="kun"]) {
     --fon: #0b1412; --sirt: #12201c; --matn: #e3ece8; --xira: #93a59e;
-    --yashil: #34a886; --oltin: #e2b45d; --xavf: #e8846f;
+    --yashil: var(--aksent-tun); --oltin: #e2b45d; --oltin-matn: #e2b45d; --xavf: #e8846f;
     --soya: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 32px rgb(0 0 0 / 30%);
     color-scheme: dark;
   }
-}
-/* Sayt ochilgan muhit qorong‘i mavzuni o‘zi tanlasa */
-:root[data-theme="dark"] {
-  --fon: #0b1412; --sirt: #12201c; --matn: #e3ece8; --xira: #93a59e;
-  --yashil: #34a886; --oltin: #e2b45d; --xavf: #e8846f;
-  --soya: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 32px rgb(0 0 0 / 30%);
-  color-scheme: dark;
 }
 
 /* ======================================================================
@@ -108,11 +125,8 @@ h1, h2 { font-family: var(--shrift-sarlavha); line-height: 1.25; margin: 0; text
 .bosh h1 { font-size: 26px; font-weight: 700; }
 .bosh p { margin: 2px 0 0; color: var(--xira); font-size: 14px; }
 
-/* ---------- Ikki ustunli maket (keng ekranda) ---------- */
-.asosiy { display: grid; gap: 22px; align-items: start; }
-@media (min-width: 920px) {
-  .asosiy { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; }
-}
+/* ---------- Asosiy qism: bo‘limlar (Tasbeh, Hisob, Profil) shu yerda almashadi ---------- */
+.asosiy { display: block; }
 
 /* ======================================================================
    3-QISM. SANASH QISMI (chap ustun)
@@ -235,17 +249,15 @@ h1, h2 { font-family: var(--shrift-sarlavha); line-height: 1.25; margin: 0; text
 .izoh .manba { font-size: 14px; color: var(--xira); }
 
 /* Doira ostidagi katta marra chizig‘i */
-.marra-qisqa { width: 100%; max-width: 22rem; display: grid; gap: 6px; }
+.marra-qisqa { width: 100%; max-width: 22rem; display: grid; gap: 6px; color: inherit; text-decoration: none; border-radius: 10px; }
 .marra-qisqa-matn { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--xira); }
 .marra-qisqa-matn b { color: var(--matn); font-weight: 700; }
 .marra-chiziq { height: 8px; border-radius: 999px; background: var(--yashil-och); overflow: hidden; }
 .marra-chiziq span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--yashil); transition: width .3s ease; }
 
 /* ======================================================================
-   4-QISM. O‘NG USTUN: hisob, sozlamalar, ma’lumot
+   4-QISM. PANELLAR: hisob, marra, sozlamalar, ma’lumot
    ====================================================================== */
-.chap { display: grid; gap: 22px; align-content: start; }
-.yon { display: grid; gap: 16px; }
 .panel {
   background: var(--sirt); border: 1px solid var(--chiziq); border-radius: 18px;
   padding: 20px; display: grid; gap: 16px;
@@ -388,6 +400,189 @@ dialog p { margin: 0 0 18px; }
 }
 .xabar.korinadi { opacity: 1; transform: translate(-50%, 0); }
 
+
+/* ======================================================================
+   6-QISM. MENYU VA BO‘LIMLAR
+   Menyu uch bo‘limdan iborat: Tasbeh · Hisob · Profil.
+   Telefonda u ekranning pastida turadi (bosh barmoq yetadigan joyda),
+   keng ekranda (kompyuter, planshet) sarlavhaning o‘ng tomoniga o‘tadi.
+   ====================================================================== */
+.bosh-matn { min-width: 0; }
+.menyu {
+  position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  background: color-mix(in oklab, var(--sirt) 94%, transparent);
+  border-top: 1px solid var(--chiziq);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.menyu-tugma {
+  display: grid; justify-items: center; align-content: center; gap: 3px;
+  min-height: 56px; padding: 4px; border-radius: 14px;
+  color: var(--xira); text-decoration: none; font-size: 12.5px; font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+.menyu-belgi {
+  display: grid; place-items: center; width: 60px; height: 32px; border-radius: 999px;
+  transition: background .2s ease, color .2s ease;
+}
+.menyu-belgi svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menyu-tugma[aria-current="page"] { color: var(--matn); }
+.menyu-tugma[aria-current="page"] .menyu-belgi { background: var(--yashil-och); color: var(--yashil); }
+@media (hover: hover) {
+  .menyu-tugma:hover .menyu-belgi { background: color-mix(in oklab, var(--yashil) 8%, transparent); }
+}
+@media (min-width: 920px) {
+  .menyu {
+    position: static; margin-left: auto; display: flex; gap: 4px; padding: 5px;
+    background: var(--sirt); border: 1px solid var(--chiziq); border-radius: 999px;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .menyu-tugma {
+    display: flex; align-items: center; gap: 8px; min-height: 42px;
+    padding: 6px 18px 6px 12px; border-radius: 999px; font-size: 15px;
+  }
+  .menyu-belgi, .menyu-tugma:hover .menyu-belgi, .menyu-tugma[aria-current="page"] .menyu-belgi {
+    width: auto; height: auto; background: none; color: inherit;
+  }
+  .menyu-belgi svg { width: 20px; height: 20px; }
+  .menyu-tugma:hover { background: var(--yashil-och); color: var(--matn); }
+  .menyu-tugma[aria-current="page"] { background: var(--yashil); color: var(--sirt); }
+}
+@media (max-width: 919px) {
+  .sahifa { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .xabar { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+
+/* Bo‘limlar: bir vaqtda faqat bittasi ko‘rinadi */
+.oyna { display: grid; gap: 22px; align-items: start; }
+.oyna-ustun { display: grid; gap: 16px; align-content: start; }
+@media (max-width: 919px) {
+  /* Telefonda ikki ustun bitta ro‘yxatga aylanadi, panellar tartibi «order» bilan beriladi */
+  .oyna > .oyna-ustun { display: contents; }
+  .oyna { gap: 16px; }
+}
+@media (min-width: 920px) {
+  .oyna-tasbeh { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; }
+  .oyna-hisob, .oyna-profil { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ======================================================================
+   7-QISM. PRO, AKKAUNT, KO‘RINISH, ESLATMA
+   ====================================================================== */
+/* Pro belgisi va qulflar. <html class="pro"> bo‘lsa (Pro ochiq), qulflar yashiriladi */
+.pro-belgi {
+  display: inline-flex; align-items: center; flex: none;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 1;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--oltin-och); color: var(--oltin-matn);
+}
+html.pro .pro-qulf { display: none !important; }
+html:not(.pro) .faqat-pro { display: none !important; }
+.qulf {
+  width: 14px; height: 14px; flex: none; vertical-align: -2px;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.tugma.oltin-tugma { background: var(--oltin-matn); border-color: var(--oltin-matn); color: var(--sirt); }
+.ovoz-tugma .pro-belgi { margin-left: 2px; }
+
+/* Pro paneli va «Pro bilan ochiladi» kartochkasi */
+.pro-panel {
+  border-color: color-mix(in oklab, var(--oltin) 45%, var(--sirt));
+  background: linear-gradient(180deg, var(--oltin-och), var(--sirt) 55%);
+}
+.pro-narx { margin: 0; color: var(--xira); font-size: 15px; }
+.pro-narx b { color: var(--matn); font-size: 24px; font-weight: 800; margin-right: 4px; }
+.pro-royxat { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pro-royxat li { display: flex; gap: 12px; align-items: flex-start; }
+.pro-royxat svg {
+  width: 22px; height: 22px; flex: none; margin-top: 1px; color: var(--oltin-matn);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.pro-royxat span { display: grid; gap: 1px; font-size: 14px; color: var(--xira); }
+.pro-royxat b { font-size: 15px; color: var(--matn); }
+.pro-faol { display: flex; gap: 8px; align-items: center; font-weight: 700; color: var(--yashil); margin: 0; }
+.pro-faol svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pro-amallar { display: grid; gap: 8px; justify-items: start; }
+.qulf-karta {
+  display: grid; gap: 12px; justify-items: start; padding: 14px 16px; border-radius: 14px;
+  border: 1px dashed color-mix(in oklab, var(--oltin) 55%, var(--sirt)); background: var(--oltin-och);
+}
+.qulf-karta p { margin: 0; font-size: 14px; color: var(--xira); }
+
+/* Pro oynasi (Pro imkoniyatini bosganda chiqadi) */
+.pro-oyna { width: min(420px, calc(100% - 32px)); }
+.pro-oyna-bosh { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pro-oyna h2 { font-size: 22px; }
+.pro-oyna .pro-royxat { margin: 0 0 16px; }
+.pro-oyna .eslatma { margin-bottom: 16px; }
+
+/* Akkaunt */
+.kirish, .foydalanuvchi { display: grid; gap: 12px; }
+.google-tugma { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.google-tugma svg { width: 20px; height: 20px; flex: none; }
+.ajratgich { display: flex; align-items: center; gap: 10px; color: var(--xira); font-size: 13px; }
+.ajratgich::before, .ajratgich::after { content: ""; flex: 1; height: 1px; background: var(--chiziq); }
+.pochta-forma { display: grid; gap: 10px; }
+.tablar { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--fon); }
+.tab { border: 0; background: transparent; border-radius: 9px; min-height: 40px; font-weight: 700; font-size: 14px; color: var(--xira); }
+.tab[aria-pressed="true"] { background: var(--sirt); color: var(--matn); box-shadow: 0 1px 3px rgb(0 0 0 / 14%); }
+.maydon-yorliq { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--xira); }
+.maydon-yorliq input, input.vaqt {
+  min-height: 46px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--chiziq);
+  background: var(--fon); color: var(--matn); font-size: 16px; font-weight: 500; width: 100%;
+}
+input.vaqt { width: auto; min-height: 42px; padding: 6px 10px; }
+.maydon-yorliq input:focus-visible, input.vaqt:focus-visible { outline: 2px solid var(--yashil); outline-offset: 1px; }
+.forma-xato { margin: 0; font-size: 14px; font-weight: 600; color: var(--xavf); }
+.havola-tugma {
+  justify-self: start; border: 0; background: none; padding: 6px 0; min-height: 32px;
+  color: var(--yashil); font-size: 14px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.havola-tugma.xavfli-matn { color: var(--xavf); }
+.foyd-karta { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--yashil) center / cover no-repeat; color: var(--sirt); font-size: 20px; font-weight: 800;
+}
+.foyd-matn { display: grid; min-width: 0; }
+.foyd-matn b, .foyd-matn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foyd-matn b { font-size: 17px; }
+.foyd-matn span { font-size: 14px; color: var(--xira); }
+.tugmalar-qator { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Ko‘rinish: rang tanlash */
+.ranglar { display: flex; flex-wrap: wrap; gap: 8px; }
+.rang {
+  position: relative; display: grid; justify-items: center; gap: 5px; min-width: 66px;
+  padding: 10px 6px 8px; border-radius: 12px; border: 1px solid var(--chiziq); background: transparent;
+  font-size: 12px; font-weight: 600; color: var(--xira);
+}
+.rang-doira { width: 28px; height: 28px; border-radius: 50%; background: var(--r-kun); }
+:root[data-mavzu="tun"] .rang-doira, :root[data-theme="dark"]:not([data-mavzu="kun"]) .rang-doira { background: var(--r-tun); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-mavzu="kun"]) .rang-doira { background: var(--r-tun); }
+}
+.rang[aria-checked="true"] { border-color: var(--matn); color: var(--matn); box-shadow: inset 0 0 0 1px var(--matn); }
+.rang .qulf { position: absolute; top: 5px; right: 5px; color: var(--oltin-matn); }
+
+/* Hisob: davr tanlash, rekordlar va duolar bo‘yicha */
+.grafik-bosh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.davrlar { display: flex; gap: 6px; }
+.davrlar .maqsad { display: inline-flex; align-items: center; gap: 5px; }
+.toliq-ichi { display: grid; gap: 14px; }
+.rekordlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rekordlar .stat-son { font-size: 24px; }
+.duolar-royxat { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.duolar-royxat li { display: grid; gap: 5px; font-size: 14px; }
+.duo-qator { display: flex; justify-content: space-between; gap: 10px; }
+.duo-qator b { font-variant-numeric: tabular-nums; }
+.chiziqcha { height: 8px; border-radius: 999px; background: var(--yashil-och); overflow: hidden; }
+.chiziqcha span { display: block; height: 100%; border-radius: 999px; background: var(--yashil); }
+.havolalar { text-align: center; }
+.havolalar a { color: var(--yashil); font-weight: 600; }
+
 /* Harakatni kamaytirishni tanlagan foydalanuvchilar uchun animatsiyalarsiz */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -397,7 +592,7 @@ dialog p { margin: 0 0 18px; }
 <body>
 <div class="sahifa">
 
-  <!-- ================= TEPA QISM: belgi, nom va bugungi sana ================= -->
+  <!-- ================= TEPA QISM: belgi, nom, bugungi sana va menyu ================= -->
   <header class="bosh">
     <div class="belgi" aria-hidden="true">
       <!-- Sakkiz qirrali yulduz: ikki kvadrat ustma-ust, biri 45° burilgan -->
@@ -407,87 +602,129 @@ dialog p { margin: 0 0 18px; }
         <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"></circle>
       </svg>
     </div>
-    <div>
+    <div class="bosh-matn">
       <h1>Istig‘for sanagichi</h1>
       <p id="bugungiSana">Bugun</p>
     </div>
+
+    <!-- MENYU: uch bo‘lim. Telefonda ekranning pastida, keng ekranda shu yerda (o‘ngda) turadi.
+         Bo‘lim manzili # dan keyin yoziladi: #tasbeh, #hisob, #profil -->
+    <nav class="menyu" id="menyu" aria-label="Bo‘limlar">
+      <a class="menyu-tugma" href="#tasbeh" data-oyna="tasbeh">
+        <span class="menyu-belgi" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <!-- Tasbeh: aylana bo‘ylab donalar, pastda shokila -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="12" cy="3.1" r="1.5"></circle><circle cx="15.7" cy="4.3" r="1.5"></circle>
+              <circle cx="17.99" cy="7.45" r="1.5"></circle><circle cx="17.99" cy="11.35" r="1.5"></circle>
+              <circle cx="15.7" cy="14.5" r="1.5"></circle><circle cx="8.3" cy="14.5" r="1.5"></circle>
+              <circle cx="6.01" cy="11.35" r="1.5"></circle><circle cx="6.01" cy="7.45" r="1.5"></circle>
+              <circle cx="8.3" cy="4.3" r="1.5"></circle>
+            </g>
+            <path d="M12 16.9v2"></path><path d="M10.3 22 12 19l1.7 3z" fill="currentColor"></path>
+          </svg>
+        </span>
+        <span class="menyu-nom">Tasbeh</span>
+      </a>
+      <a class="menyu-tugma" href="#hisob" data-oyna="hisob">
+        <span class="menyu-belgi" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 20h16"></path>
+            <rect x="5.5" y="11" width="3" height="6" rx="1"></rect>
+            <rect x="10.5" y="5.5" width="3" height="11.5" rx="1"></rect>
+            <rect x="15.5" y="13" width="3" height="4" rx="1"></rect>
+          </svg>
+        </span>
+        <span class="menyu-nom">Hisob</span>
+      </a>
+      <a class="menyu-tugma" href="#profil" data-oyna="profil">
+        <span class="menyu-belgi" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8.5" r="3.8"></circle>
+            <path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"></path>
+          </svg>
+        </span>
+        <span class="menyu-nom">Profil</span>
+      </a>
+    </nav>
   </header>
 
   <main class="asosiy">
 
-    <!-- ================= CHAP USTUN: SANASH VA FAZILAT ================= -->
-    <div class="chap">
-    <section class="sanash" aria-label="Sanash">
+    <!-- ===================== 1-BO‘LIM: TASBEH (sanash) ===================== -->
+    <div class="oyna oyna-tasbeh" id="oynaTasbeh" data-oyna="tasbeh">
+      <section class="sanash" aria-label="Sanash">
 
-      <!-- Duo tanlash tugmalari. Ularni JavaScript ZIKRLAR ro‘yxatidan yasaydi -->
-      <div class="zikrlar" id="zikrlar" role="group" aria-label="Duoni tanlang"></div>
+        <!-- Duo tanlash tugmalari. Ularni JavaScript ZIKRLAR ro‘yxatidan yasaydi -->
+        <div class="zikrlar" id="zikrlar" role="group" aria-label="Duoni tanlang"></div>
 
-      <!-- Tanlangan duoning arabcha matni va lotincha o‘qilishi -->
-      <div class="zikr-matn" id="zikrMatn">
-        <p class="arabcha" id="arabcha" lang="ar" dir="rtl"></p>
-        <p class="oqilishi" id="oqilishi"></p>
-      </div>
+        <!-- Tanlangan duoning arabcha matni va lotincha o‘qilishi -->
+        <div class="zikr-matn" id="zikrMatn">
+          <p class="arabcha" id="arabcha" lang="ar" dir="rtl"></p>
+          <p class="oqilishi" id="oqilishi"></p>
+        </div>
 
-      <!-- Asosiy tugma: tasbeh doirasi. Har bosish = bitta istig‘for -->
-      <button class="tasbeh" id="tasbeh" type="button" aria-label="Istig‘for sanash">
-        <svg id="donalar" viewBox="0 0 300 300" aria-hidden="true"></svg>
-        <span class="markaz">
-          <span class="raqam" id="raqam" aria-live="polite">0</span>
-          <span class="maqsad-yozuv" id="maqsadYozuv">/ 100</span>
-          <span class="ishora" id="ishora">Sanash uchun doirani bosing</span>
-        </span>
-      </button>
-
-      <!-- Ovoz bilan sanash: «Astag‘firulloh» deb aytilganda o‘zi sanaydi -->
-      <div class="ovoz-qism">
-        <button class="tugma ovoz-tugma" id="ovozTugmasi" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
-            <path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path>
-          </svg>
-          <span id="ovozTugmaMatn">Ovoz bilan sanash</span>
+        <!-- Asosiy tugma: tasbeh doirasi. Har bosish = bitta istig‘for -->
+        <button class="tasbeh" id="tasbehDoira" type="button" aria-label="Istig‘for sanash">
+          <svg id="donalar" viewBox="0 0 300 300" aria-hidden="true"></svg>
+          <span class="markaz">
+            <span class="raqam" id="raqam" aria-live="polite">0</span>
+            <span class="maqsad-yozuv" id="maqsadYozuv">/ 33</span>
+            <span class="ishora" id="ishora">Sanash uchun doirani bosing</span>
+          </span>
         </button>
-        <div class="ovoz-panel" id="ovozPanel" hidden>
-          <p class="ovoz-holat" aria-live="polite">
-            <span class="nuqta" aria-hidden="true"></span>
-            <span id="ovozHolatMatn">Tinglayapman</span>
-            <bdi class="ovoz-eshitildi" id="ovozEshitildi" dir="auto"></bdi>
-          </p>
-          <!-- «Ovoz bo‘yicha» usuli: ovoz balandligi chizig‘i va sezgirlik -->
-          <div class="zarba-qismi" id="zarbaQismi">
-            <div class="daraja" aria-hidden="true"><span id="darajaChiziq"></span><i id="darajaChegara"></i></div>
-            <label class="sezgirlik" for="sezgirlik">Sezgirlik <input type="range" id="sezgirlik" min="1" max="5" step="1" value="3"></label>
+
+        <!-- Ovoz bilan sanash (Pro): duo aytilganda o‘zi sanaydi -->
+        <div class="ovoz-qism">
+          <button class="tugma ovoz-tugma" id="ovozTugmasi" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path>
+            </svg>
+            <span id="ovozTugmaMatn">Ovoz bilan sanash</span>
+            <span class="pro-belgi pro-qulf">PRO</span>
+          </button>
+          <div class="ovoz-panel" id="ovozPanel" hidden>
+            <p class="ovoz-holat" aria-live="polite">
+              <span class="nuqta" aria-hidden="true"></span>
+              <span id="ovozHolatMatn">Tinglayapman</span>
+              <bdi class="ovoz-eshitildi" id="ovozEshitildi" dir="auto"></bdi>
+            </p>
+            <!-- «Ovoz bo‘yicha» usuli: ovoz balandligi chizig‘i va sezgirlik -->
+            <div class="zarba-qismi" id="zarbaQismi">
+              <div class="daraja" aria-hidden="true"><span id="darajaChiziq"></span><i id="darajaChegara"></i></div>
+              <label class="sezgirlik" for="sezgirlik">Sezgirlik <input type="range" id="sezgirlik" min="1" max="5" step="1" value="3"></label>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Bugungi hisob va davralar soni -->
-      <span class="davra" id="davra">Bugun <b>0</b> · Davra <b>0</b></span>
+        <!-- Bugungi hisob va davralar soni -->
+        <span class="davra" id="davra">Bugun <b>0</b> · Davra <b>0</b></span>
 
-      <!-- Katta marra sari yo‘l (qisqa ko‘rinish). To‘liq ma’lumot «Katta marra» panelida -->
-      <div class="marra-qisqa">
-        <div class="marra-qisqa-matn"><span id="marraQisqaNom">40 000 marra</span><b id="marraQisqaSon">0 / 40 000</b></div>
-        <div class="marra-chiziq" aria-hidden="true"><span id="marraQisqaChiziq"></span></div>
-      </div>
+        <!-- Katta marra sari yo‘l (qisqa). Bosilsa, «Hisob» bo‘limi ochiladi -->
+        <a class="marra-qisqa" href="#hisob" title="Katta marra: batafsil «Hisob» bo‘limida">
+          <span class="marra-qisqa-matn"><span id="marraQisqaNom">10 000 marra</span><b id="marraQisqaSon">0 / 10 000</b></span>
+          <span class="marra-chiziq" aria-hidden="true"><span id="marraQisqaChiziq"></span></span>
+        </a>
 
-      <!-- Boshqaruv: oxirgi sanoqni bekor qilish va davrani qaytadan boshlash -->
-      <div class="boshqaruv">
-        <button class="tugma" id="orqaga" type="button" title="Oxirgi sanoqni bekor qilish" aria-label="Oxirgi sanoqni bekor qilish">−1</button>
-        <button class="tugma" id="qaytadan" type="button">Qaytadan boshlash</button>
-      </div>
+        <!-- Boshqaruv: oxirgi sanoqni bekor qilish va davrani qaytadan boshlash -->
+        <div class="boshqaruv">
+          <button class="tugma" id="orqaga" type="button" title="Oxirgi sanoqni bekor qilish" aria-label="Oxirgi sanoqni bekor qilish">−1</button>
+          <button class="tugma" id="qaytadan" type="button">Qaytadan boshlash</button>
+        </div>
 
-      <!-- Maqsad: bir davrada nechta aytiladi. Tugmalarni JavaScript qo‘shadi -->
-      <div class="maqsadlar">
-        <span class="maqsadlar-nomi" id="maqsadNomi">Bir davrada nechta aytiladi</span>
-        <div class="maqsad-tugmalar" id="maqsadlar" role="group" aria-labelledby="maqsadNomi"></div>
-      </div>
+        <!-- Maqsad: bir davrada nechta aytiladi. Tugmalarni JavaScript qo‘shadi -->
+        <div class="maqsadlar">
+          <span class="maqsadlar-nomi" id="maqsadNomi">Bir davrada nechta aytiladi</span>
+          <div class="maqsad-tugmalar" id="maqsadlar" role="group" aria-labelledby="maqsadNomi"></div>
+        </div>
 
-      <!-- Tanlangan duoning ma’nosi va manbasi -->
-      <div class="izoh">
-        <p id="manosi"></p>
-        <p class="manba" id="manba"></p>
-      </div>
-    </section>
+        <!-- Tanlangan duoning ma’nosi va manbasi -->
+        <div class="izoh">
+          <p id="manosi"></p>
+          <p class="manba" id="manba"></p>
+        </div>
+      </section>
 
       <!-- Istig‘for fazilati: oyat va hadislar -->
       <section class="panel" aria-labelledby="fazSarlavha">
@@ -506,111 +743,287 @@ dialog p { margin: 0 0 18px; }
           <cite>Payg‘ambarimiz (s.a.v.) hadisi. Ibn Moja, 3818.</cite>
         </blockquote>
       </section>
-
     </div>
 
-    <!-- ================= O‘NG USTUN ================= -->
-    <div class="yon">
+    <!-- ===================== 2-BO‘LIM: HISOB ===================== -->
+    <div class="oyna oyna-hisob" id="oynaHisob" data-oyna="hisob" hidden>
+      <div class="oyna-ustun">
 
-      <!-- Katta marra: uzoq muddatli maqsad (odatda 40 000 istig‘for). Hisob kunma-kun saqlanib boradi -->
-      <section class="panel" aria-labelledby="marraSarlavha">
-        <div class="panel-qator">
-          <h2 id="marraSarlavha">Katta marra</h2>
-          <span class="eslatma" id="marraBoshlangan">Boshlangan: bugun</span>
-        </div>
-        <div class="marra-asosiy">
-          <span class="marra-son" id="marraSon">0</span>
-          <span class="marra-maqsad" id="marraMaqsad">/ 40 000</span>
-          <span class="marra-foiz" id="marraFoiz">0%</span>
-        </div>
-        <div class="marra-chiziq katta" id="marraChiziq" role="progressbar" aria-labelledby="marraSarlavha" aria-valuemin="0" aria-valuemax="40000" aria-valuenow="0"><span id="marraChiziqIchi"></span></div>
-        <div class="marra-tafsilot">
-          <div><b id="marraQoldi">40 000</b><span>Qoldi</span></div>
-          <div><b id="marraOrtacha">0</b><span>Kunlik o‘rtacha</span></div>
-          <div><b id="marraTaxmin">—</b><span>Tugashiga (taxminan)</span></div>
-        </div>
-        <div class="marra-hajmi">
-          <span class="yorliq-matn" id="marraHajmiNom">Marra hajmi</span>
-          <div class="maqsad-tugmalar" id="marraTugmalari" role="group" aria-labelledby="marraHajmiNom"></div>
-        </div>
-        <h3>Bajarilgan marralar</h3>
-        <ul class="bajarilganlar" id="bajarilganlar"></ul>
-        <button class="tugma" id="yangiMarraTugmasi" type="button">Yangi marra boshlash</button>
-      </section>
+        <!-- Hisob: raqamli kartochkalar va grafik -->
+        <section class="panel" aria-labelledby="hisobSarlavha" style="order: 1">
+          <h2 id="hisobSarlavha">Hisob</h2>
+          <div class="statlar">
+            <div class="stat"><span class="stat-son" id="statBugun">0</span><span class="stat-nom">Bugun</span></div>
+            <div class="stat"><span class="stat-son" id="statDavralar">0</span><span class="stat-nom">Bugungi davralar</span></div>
+            <div class="stat"><span class="stat-son" id="statKetma">0</span><span class="stat-nom">Ketma-ket kunlar</span></div>
+            <div class="stat"><span class="stat-son" id="statJami">0</span><span class="stat-nom">Jami</span></div>
+          </div>
 
-      <!-- Hisob: raqamli kartochkalar va so‘nggi 7 kun grafigi -->
-      <section class="panel" aria-labelledby="hisobSarlavha">
-        <h2 id="hisobSarlavha">Hisob</h2>
-        <div class="statlar">
-          <div class="stat"><span class="stat-son" id="statBugun">0</span><span class="stat-nom">Bugun</span></div>
-          <div class="stat"><span class="stat-son" id="statDavralar">0</span><span class="stat-nom">Bugungi davralar</span></div>
-          <div class="stat"><span class="stat-son" id="statKetma">0</span><span class="stat-nom">Ketma-ket kunlar</span></div>
-          <div class="stat"><span class="stat-son" id="statJami">0</span><span class="stat-nom">Jami</span></div>
-        </div>
+          <figure class="grafik" id="grafik">
+            <div class="grafik-bosh">
+              <figcaption id="grafikNomi">So‘nggi 7 kun</figcaption>
+              <!-- Davr: 7 kun (bepul), 30 kun va 12 oy (Pro) -->
+              <div class="davrlar" id="davrlar" role="group" aria-label="Grafik davri">
+                <button type="button" class="maqsad" data-davr="7">7 kun</button>
+                <button type="button" class="maqsad" data-davr="30">30 kun<svg class="qulf pro-qulf" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></button>
+                <button type="button" class="maqsad" data-davr="12">12 oy<svg class="qulf pro-qulf" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></button>
+              </div>
+            </div>
+            <div class="grafik-tana">
+              <div class="oq-yozuvlar" id="oqYozuvlar" aria-hidden="true"></div>
+              <div class="maydon">
+                <span class="tor" style="bottom: 50%"></span>
+                <span class="tor" style="bottom: 100%"></span>
+                <div class="ustunlar" id="ustunlar"></div>
+              </div>
+            </div>
+            <div class="kun-nomlari" id="kunNomlari" aria-hidden="true"></div>
+            <div class="maslahat" id="maslahat" aria-hidden="true"></div>
+            <!-- Xuddi shu ma’lumot jadval ko‘rinishida (ekran o‘quvchi dasturlar uchun) -->
+            <table class="yashirin">
+              <caption id="jadvalNomi">So‘nggi 7 kundagi istig‘forlar soni</caption>
+              <thead><tr><th scope="col">Davr</th><th scope="col">Soni</th></tr></thead>
+              <tbody id="jadval"></tbody>
+            </table>
+          </figure>
+        </section>
 
-        <figure class="grafik" id="grafik">
-          <figcaption>So‘nggi 7 kun</figcaption>
-          <div class="grafik-tana">
-            <div class="oq-yozuvlar" id="oqYozuvlar" aria-hidden="true"></div>
-            <div class="maydon">
-              <span class="tor" style="bottom: 50%"></span>
-              <span class="tor" style="bottom: 100%"></span>
-              <div class="ustunlar" id="ustunlar"></div>
+        <!-- To‘liq statistika (Pro) -->
+        <section class="panel" id="toliqPanel" aria-labelledby="toliqSarlavha" style="order: 3">
+          <div class="panel-qator">
+            <h2 id="toliqSarlavha">To‘liq statistika</h2>
+            <span class="pro-belgi">PRO</span>
+          </div>
+          <div class="toliq-ichi faqat-pro">
+            <div class="rekordlar">
+              <div class="stat"><span class="stat-son" id="rekordKun">0</span><span class="stat-nom" id="rekordKunNom">Bir kunda eng ko‘p</span></div>
+              <div class="stat"><span class="stat-son" id="rekordKetma">0</span><span class="stat-nom">Eng uzun ketma-ketlik, kun</span></div>
+              <div class="stat"><span class="stat-son" id="rekordOy">0</span><span class="stat-nom" id="rekordOyNom">Shu oyda</span></div>
+              <div class="stat"><span class="stat-son" id="rekordDavra">0</span><span class="stat-nom">Jami davralar</span></div>
+            </div>
+            <h3>Duolar bo‘yicha</h3>
+            <ul class="duolar-royxat" id="duolarRoyxat"></ul>
+          </div>
+          <div class="qulf-karta pro-qulf">
+            <p>Bir kunda eng ko‘p aytilgani, eng uzun ketma-ketlik, oylik hisob, har bir duo bo‘yicha jami, 30 kunlik va 12 oylik grafik.</p>
+            <button class="tugma oltin-tugma" type="button" data-pro="stat">Pro bilan ochish</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="oyna-ustun">
+        <!-- Katta marra: uzoq muddatli maqsad. Hisob kunma-kun saqlanib boradi -->
+        <section class="panel" aria-labelledby="marraSarlavha" style="order: 2">
+          <div class="panel-qator">
+            <h2 id="marraSarlavha">Katta marra</h2>
+            <span class="eslatma" id="marraBoshlangan">Boshlangan: bugun</span>
+          </div>
+          <div class="marra-asosiy">
+            <span class="marra-son" id="marraSon">0</span>
+            <span class="marra-maqsad" id="marraMaqsad">/ 10 000</span>
+            <span class="marra-foiz" id="marraFoiz">0%</span>
+          </div>
+          <div class="marra-chiziq katta" id="marraChiziq" role="progressbar" aria-labelledby="marraSarlavha" aria-valuemin="0" aria-valuemax="10000" aria-valuenow="0"><span id="marraChiziqIchi"></span></div>
+          <div class="marra-tafsilot">
+            <div><b id="marraQoldi">10 000</b><span>Qoldi</span></div>
+            <div><b id="marraOrtacha">0</b><span>Kunlik o‘rtacha</span></div>
+            <div><b id="marraTaxmin">—</b><span>Tugashiga (taxminan)</span></div>
+          </div>
+          <div class="marra-hajmi">
+            <span class="yorliq-matn" id="marraHajmiNom">Marra hajmi</span>
+            <div class="maqsad-tugmalar" id="marraTugmalari" role="group" aria-labelledby="marraHajmiNom"></div>
+          </div>
+          <p class="eslatma pro-qulf">40 000 va 100 000 marra Pro bilan ochiladi.</p>
+          <h3>Bajarilgan marralar</h3>
+          <ul class="bajarilganlar" id="bajarilganlar"></ul>
+          <button class="tugma" id="yangiMarraTugmasi" type="button">Yangi marra boshlash</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================== 3-BO‘LIM: PROFIL ===================== -->
+    <div class="oyna oyna-profil" id="oynaProfil" data-oyna="profil" hidden>
+      <div class="oyna-ustun">
+
+        <!-- Akkaunt: Google yoki pochta bilan kirish -->
+        <section class="panel" id="akkauntPanel" aria-labelledby="akkauntSarlavha" style="order: 1">
+          <h2 id="akkauntSarlavha">Akkaunt</h2>
+
+          <p class="eslatma" id="akkauntHolat">Akkaunt yuklanmoqda…</p>
+          <button class="tugma" id="akkauntQayta" type="button" hidden>Qayta urinish</button>
+
+          <!-- Kirmagan foydalanuvchi uchun -->
+          <div class="kirish" id="kirishQismi" hidden>
+            <p class="eslatma">Kirsangiz, Pro xaridingiz akkauntga bog‘lanadi. Pro bilan hisobingiz bulutda ham saqlanadi: telefon almashsa ham yo‘qolmaydi, saytda ham ko‘rinadi.</p>
+            <button class="tugma google-tugma" id="googleTugma" type="button">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+              </svg>
+              Google bilan kirish
+            </button>
+            <div class="ajratgich"><span>yoki pochta bilan</span></div>
+            <form class="pochta-forma" id="pochtaForma" novalidate>
+              <div class="tablar" role="group" aria-label="Kirish yoki ro‘yxatdan o‘tish">
+                <button type="button" class="tab" id="tabKirish" aria-pressed="true">Kirish</button>
+                <button type="button" class="tab" id="tabRoyxat" aria-pressed="false">Ro‘yxatdan o‘tish</button>
+              </div>
+              <label class="maydon-yorliq" id="ismQator" hidden>Ismingiz
+                <input type="text" id="ismKiritish" autocomplete="name" maxlength="60">
+              </label>
+              <label class="maydon-yorliq">Pochta (email)
+                <input type="email" id="emailKiritish" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off">
+              </label>
+              <label class="maydon-yorliq">Parol
+                <input type="password" id="parolKiritish" autocomplete="current-password">
+              </label>
+              <p class="forma-xato" id="formaXato" role="alert" hidden></p>
+              <button class="tugma asosiy-tugma" id="pochtaTugma" type="button">Kirish</button>
+              <button class="havola-tugma" id="parolUnutdim" type="button">Parolni unutdingizmi?</button>
+            </form>
+          </div>
+
+          <!-- Kirgan foydalanuvchi uchun -->
+          <div class="foydalanuvchi" id="foydalanuvchiQismi" hidden>
+            <div class="foyd-karta">
+              <span class="avatar" id="avatar" aria-hidden="true"></span>
+              <div class="foyd-matn"><b id="foydIsm"></b><span id="foydEmail"></span></div>
+            </div>
+            <p class="eslatma" id="bulutHolati"></p>
+            <div class="tugmalar-qator">
+              <button class="tugma faqat-pro" id="sinxTugma" type="button">Hozir saqlash</button>
+              <button class="tugma" id="chiqishTugma" type="button">Chiqish</button>
+            </div>
+            <button class="havola-tugma xavfli-matn" id="akkauntOchirTugma" type="button">Akkauntni o‘chirish</button>
+          </div>
+        </section>
+
+        <!-- Pro: bir marta to‘lov, umrbod -->
+        <section class="panel pro-panel" id="proPanel" aria-labelledby="proSarlavha" style="order: 2">
+          <div class="panel-qator">
+            <h2 id="proSarlavha">Istig‘for Pro</h2>
+            <span class="pro-belgi">PRO</span>
+          </div>
+          <p class="pro-narx"><b id="proNarx">$1</b>bir marta to‘lanadi, umrbod. Obuna emas.</p>
+          <ul class="pro-royxat">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+              <span><b>Ovoz bilan sanash</b>Duoni aytsangiz, telefon o‘zi sanaydi</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"></path><path d="M5 4h11l-2 4 2 4H5"></path></svg>
+              <span><b>40 000 marra va to‘liq statistika</b>100 000 marra, rekordlar, oylik hisob, duolar bo‘yicha</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg>
+              <span><b>Kunlik eslatma va ranglar</b>Belgilangan vaqtda eslatadi, 5 xil rang</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"></path></svg>
+              <span><b>Bulutda saqlash</b>Telefon almashsa ham hisob yo‘qolmaydi, saytda ham ko‘rinadi</span>
+            </li>
+          </ul>
+          <p class="pro-faol faqat-pro">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            Pro ochiq. Rahmat! Alloh qabul qilsin.
+          </p>
+          <div class="pro-amallar pro-qulf">
+            <button class="tugma oltin-tugma" id="proOlTugma" type="button">Pro'ni ochish</button>
+            <button class="havola-tugma" id="proTiklashTugma" type="button" hidden>Xaridni tiklash</button>
+            <p class="eslatma" id="proIzoh"></p>
+          </div>
+        </section>
+
+        <!-- Qanday foydalaniladi -->
+        <section class="panel" aria-labelledby="yoSarlavha" style="order: 6">
+          <h2 id="yoSarlavha">Qanday foydalaniladi</h2>
+          <ul class="royxat">
+            <li>Doirani bosing: har bosish bitta istig‘for. Kompyuterda <kbd>Space</kbd> yoki <kbd>Enter</kbd> ham sanaydi, <kbd>Backspace</kbd> oxirgisini bekor qiladi.</li>
+            <li>Yuqoridan duoni, pastdan maqsadni tanlang (odatda 33). Maqsadga yetganda donalar oltin rangga kiradi, davra hisoblanadi va sanoq boshidan boshlanadi.</li>
+            <li>Har bir duoning o‘z sanog‘i bor, duoni almashtirsangiz hisob yo‘qolmaydi.</li>
+            <li>Katta marra barcha duolardagi istig‘forlarni kunma-kun qo‘shib boradi. Marra to‘lganda u «Bajarilgan marralar» ro‘yxatiga yoziladi va yangisi boshlanadi.</li>
+            <li>Ovoz bilan sanash (Pro): tugmani bosing va duoni ayting. «Ovoz bo‘yicha» usuli internetsiz ishlaydi: har duodan keyin bir lahza to‘xtang. Shovqinli joyda sezgirlikni kamaytiring, ovozingiz sanalmasa oshiring.</li>
+            <li>Tebranish va «Ekran o‘chmasin» hamma brauzerda ham ishlamaydi. Masalan, iPhone’dagi Safari tebranishni qo‘llamaydi.</li>
+            <li id="ornatishIzoh">Telefonga o‘rnatish: Android ilovasini yuklab oling. iPhone’da saytni Safari’da oching va Share → Add to Home Screen («На экран Домой») ni tanlang.</li>
+          </ul>
+          <a class="tugma asosiy-tugma" id="ilovaHavola" href="istigfor.apk" download hidden>Android ilovasini yuklab olish</a>
+        </section>
+      </div>
+
+      <div class="oyna-ustun">
+        <!-- Ko‘rinish: mavzu (bepul) va rang (Pro) -->
+        <section class="panel" aria-labelledby="korinishSarlavha" style="order: 3">
+          <h2 id="korinishSarlavha">Ko‘rinish</h2>
+          <div class="qatorlar">
+            <div class="qator ustunli">
+              <span class="qator-matn" id="mavzuNomi">Mavzu</span>
+              <div class="maqsad-tugmalar" id="mavzular" role="group" aria-labelledby="mavzuNomi">
+                <button type="button" class="maqsad" data-mavzu="avto">Avto</button>
+                <button type="button" class="maqsad" data-mavzu="kun">Kunduzgi</button>
+                <button type="button" class="maqsad" data-mavzu="tun">Tungi</button>
+              </div>
+            </div>
+            <div class="qator ustunli">
+              <span class="qator-matn" id="rangNomi">Rang<small class="pro-qulf">Zumraddan boshqa ranglar Pro bilan ochiladi</small></span>
+              <div class="ranglar" id="ranglar" role="radiogroup" aria-labelledby="rangNomi"></div>
             </div>
           </div>
-          <div class="kun-nomlari" id="kunNomlari" aria-hidden="true"></div>
-          <div class="maslahat" id="maslahat" aria-hidden="true"></div>
-          <!-- Xuddi shu ma’lumot jadval ko‘rinishida (ekran o‘quvchi dasturlar uchun) -->
-          <table class="yashirin">
-            <caption>So‘nggi 7 kundagi istig‘forlar soni</caption>
-            <thead><tr><th scope="col">Kun</th><th scope="col">Soni</th></tr></thead>
-            <tbody id="jadval"></tbody>
-          </table>
-        </figure>
-      </section>
+        </section>
 
-      <!-- Sozlamalar -->
-      <section class="panel" aria-labelledby="sozSarlavha">
-        <h2 id="sozSarlavha">Sozlamalar</h2>
-        <div class="qatorlar">
-          <label class="qator" for="sozTebranish">
-            <span class="qator-matn">Tebranish<small id="tebranishIzoh">Har bosishda telefon biroz titraydi</small></span>
-            <input type="checkbox" role="switch" class="almashtirgich" id="sozTebranish">
-          </label>
-          <label class="qator" for="sozOvoz">
-            <span class="qator-matn">Ovoz<small>Har bosishda yumshoq «tiq» ovozi</small></span>
-            <input type="checkbox" role="switch" class="almashtirgich" id="sozOvoz">
-          </label>
-          <label class="qator" for="sozEkran">
-            <span class="qator-matn">Ekran o‘chmasin<small id="ekranIzoh">Uzoq zikr paytida ekran yoniq turadi</small></span>
-            <input type="checkbox" role="switch" class="almashtirgich" id="sozEkran">
-          </label>
-          <div class="qator ustunli">
-            <span class="qator-matn" id="usulNomi">Ovoz bilan sanash usuli<small>«Ovoz bo‘yicha» internetsiz, har qanday telefonda ishlaydi. «So‘z bo‘yicha» so‘zni tanib sanaydi, lekin internet va Chrome kerak.</small></span>
-            <div class="maqsad-tugmalar" id="ovozUsullari" role="group" aria-labelledby="usulNomi">
-              <button type="button" class="maqsad" data-usul="zarba">Ovoz bo‘yicha</button>
-              <button type="button" class="maqsad" data-usul="soz">So‘z bo‘yicha</button>
+        <!-- Kunlik eslatma (Pro, Android ilovasida) -->
+        <section class="panel" aria-labelledby="eslatmaSarlavha" style="order: 4">
+          <div class="panel-qator">
+            <h2 id="eslatmaSarlavha">Kunlik eslatma</h2>
+            <span class="pro-belgi pro-qulf">PRO</span>
+          </div>
+          <div class="qatorlar">
+            <label class="qator" for="eslatmaYoq">
+              <span class="qator-matn">Har kuni eslatish<small id="eslatmaIzoh">Belgilangan vaqtda telefon istig‘forni eslatadi</small></span>
+              <input type="checkbox" role="switch" class="almashtirgich" id="eslatmaYoq">
+            </label>
+            <label class="qator" for="eslatmaVaqt">
+              <span class="qator-matn">Vaqti</span>
+              <input type="time" class="vaqt" id="eslatmaVaqt" value="20:00">
+            </label>
+          </div>
+        </section>
+
+        <!-- Sozlamalar -->
+        <section class="panel" aria-labelledby="sozSarlavha" style="order: 5">
+          <h2 id="sozSarlavha">Sozlamalar</h2>
+          <div class="qatorlar">
+            <label class="qator" for="sozTebranish">
+              <span class="qator-matn">Tebranish<small id="tebranishIzoh">Har bosishda telefon biroz titraydi</small></span>
+              <input type="checkbox" role="switch" class="almashtirgich" id="sozTebranish">
+            </label>
+            <label class="qator" for="sozOvoz">
+              <span class="qator-matn">Ovoz<small>Har bosishda yumshoq «tiq» ovozi</small></span>
+              <input type="checkbox" role="switch" class="almashtirgich" id="sozOvoz">
+            </label>
+            <label class="qator" for="sozEkran">
+              <span class="qator-matn">Ekran o‘chmasin<small id="ekranIzoh">Uzoq zikr paytida ekran yoniq turadi</small></span>
+              <input type="checkbox" role="switch" class="almashtirgich" id="sozEkran">
+            </label>
+            <div class="qator ustunli">
+              <span class="qator-matn" id="usulNomi">Ovoz bilan sanash usuli<small>«Ovoz bo‘yicha» internetsiz, har qanday telefonda ishlaydi. «So‘z bo‘yicha» so‘zni tanib sanaydi, lekin internet va Chrome kerak.</small></span>
+              <div class="maqsad-tugmalar" id="ovozUsullari" role="group" aria-labelledby="usulNomi">
+                <button type="button" class="maqsad" data-usul="zarba">Ovoz bo‘yicha</button>
+                <button type="button" class="maqsad" data-usul="soz">So‘z bo‘yicha</button>
+              </div>
             </div>
           </div>
-        </div>
-        <p class="eslatma">Hisob shu qurilmadagi brauzerda saqlanadi va hech qayerga yuborilmaydi. Brauzer ma’lumotlarini tozalasangiz, hisob ham o‘chadi.</p>
-        <button class="tugma xavfli" id="ochirishTugmasi" type="button">Barcha hisobni o‘chirish</button>
-      </section>
+          <p class="eslatma" id="saqlashIzoh">Hisob shu qurilmada saqlanadi. Pro bilan akkauntga kirsangiz, bulutda ham saqlanadi.</p>
+          <button class="tugma xavfli" id="ochirishTugmasi" type="button">Barcha hisobni o‘chirish</button>
+        </section>
 
-      <!-- Qanday foydalaniladi -->
-      <section class="panel" aria-labelledby="yoSarlavha">
-        <h2 id="yoSarlavha">Qanday foydalaniladi</h2>
-        <ul class="royxat">
-          <li>Doirani bosing: har bosish bitta istig‘for. Kompyuterda <kbd>Space</kbd> yoki <kbd>Enter</kbd> ham sanaydi, <kbd>Backspace</kbd> oxirgisini bekor qiladi.</li>
-          <li>Yuqoridan duoni, pastdan maqsadni tanlang (odatda 33). Maqsadga yetganda donalar oltin rangga kiradi, davra hisoblanadi va sanoq boshidan boshlanadi.</li>
-          <li>Har bir duoning o‘z sanog‘i bor, duoni almashtirsangiz hisob yo‘qolmaydi.</li>
-          <li>Tebranish va «Ekran o‘chmasin» hamma brauzerda ham ishlamaydi. Masalan, iPhone’dagi Safari tebranishni qo‘llamaydi.</li>
-          <li>Katta marra barcha duolardagi istig‘forlarni kunma-kun qo‘shib boradi. Marra to‘lganda u «Bajarilgan marralar» ro‘yxatiga yoziladi va yangisi boshlanadi.</li>
-          <li>Ovoz bilan sanash: tugmani bosing va duoni ayting, har aytganingiz o‘zi sanaladi. Odatiy «Ovoz bo‘yicha» usuli internetsiz ishlaydi: har duodan keyin bir lahza to‘xtang. Shovqinli joyda sezgirlikni kamaytiring, ovozingiz sanalmasa oshiring. «So‘z bo‘yicha» usuli (Sozlamalarda) so‘zni tanib sanaydi, lekin internet va Chrome kerak. Tinglash paytida ekran o‘chmaydi.</li>
-          <li id="ornatishIzoh">Telefonga o‘rnatish: Android uchun ilovani yuklab oling. iPhone’da saytni Safari’da oching va Share → Add to Home Screen («На экран Домой») ni tanlang.</li>
-        </ul>
-        <a class="tugma asosiy-tugma" id="ilovaHavola" href="istigfor.apk" download hidden>Android ilovasini yuklab olish</a>
-      </section>
+        <p class="eslatma havolalar" style="order: 7">
+          <a href="maxfiylik.html" id="maxfiylikHavola">Maxfiylik siyosati</a> ·
+          <a href="akkauntni-ochirish.html" id="ochirishHavola">Akkauntni o‘chirish</a> ·
+          <span id="versiyaMatn">Sayt</span>
+        </p>
+      </div>
     </div>
   </main>
 
@@ -623,6 +1036,23 @@ dialog p { margin: 0 0 18px; }
   <div class="dialog-tugmalar">
     <button class="tugma" id="dialogYoq" type="button">Bekor qilish</button>
     <button class="tugma asosiy-tugma" id="dialogHa" type="button">Ha</button>
+  </div>
+</dialog>
+
+<!-- Pro oynasi: bepul foydalanuvchi Pro imkoniyatini bosganda chiqadi -->
+<dialog id="proOyna" class="pro-oyna" aria-labelledby="proOynaSarlavha">
+  <div class="pro-oyna-bosh"><span class="pro-belgi">PRO</span><h2 id="proOynaSarlavha">Istig‘for Pro</h2></div>
+  <p id="proOynaSabab"></p>
+  <ul class="pro-royxat">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg><span><b>Ovoz bilan sanash</b></span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"></path><path d="M5 4h11l-2 4 2 4H5"></path></svg><span><b>40 000 marra va to‘liq statistika</b></span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span><b>Kunlik eslatma va ranglar</b></span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"></path></svg><span><b>Bulutda saqlash</b></span></li>
+  </ul>
+  <p class="eslatma" id="proOynaIzoh">Bir marta to‘lanadi, umrbod. Obuna emas.</p>
+  <div class="dialog-tugmalar">
+    <button class="tugma" id="proOynaYop" type="button">Keyinroq</button>
+    <button class="tugma oltin-tugma" id="proOynaOl" type="button">Pro'ni ochish</button>
   </div>
 </dialog>
 
@@ -639,6 +1069,10 @@ dialog p { margin: 0 0 18px; }
      D) Asosiy amallar: sanash, bekor qilish, qaytadan boshlash, o‘chirish
      E) Tebranish, ovoz va ekranni yoniq tutish
      F) Ekranni yangilash (chizish) va grafik
+     H) Pro: bepul va pulli versiya
+     I) Akkaunt va bulutda saqlash (Firebase)
+     J) Menyu: Tasbeh · Hisob · Profil
+     K) Ko‘rinish (mavzu, rang) va kunlik eslatma
      G) Tugmalarni ulash va saytni ishga tushirish
    ====================================================================== */
 
@@ -709,7 +1143,32 @@ const OVOZ_NAQSHLARI = {
 
 const MAQSADLAR = [33, 70, 100, 300, 1000, 0];  // bir davradagi son; 0 = maqsadsiz (cheksiz)
 const DONALAR_SONI = 33;                         // tasbehdagi donalar soni (klassik 33 talik tasbeh)
-const MARRALAR = [1000, 10000, 40000, 100000];   // katta marra hajmlari (odatda 40 000)
+const MARRALAR = [1000, 10000, 40000, 100000];   // katta marra hajmlari
+const PRO_MARRALAR = [40000, 100000];            // bular Pro bilan ochiladi
+
+/* Profil → Ko‘rinish'dagi ranglar. kun / tun — kunduzgi va tungi mavzudagi rangi.
+   Rangning o‘zi CSS'da (:root[data-rang=...]) yozilgan, bu yerda faqat tanlash tugmalari uchun.
+   Zumrad bepul, qolganlari Pro bilan ochiladi. */
+const RANGLAR = [
+  { id: "zumrad",   nomi: "Zumrad",   kun: "#007a5e", tun: "#34a886" },
+  { id: "feruza",   nomi: "Feruza",   kun: "#006f88", tun: "#3cb2cb" },
+  { id: "lojuvard", nomi: "Lojuvard", kun: "#3553b5", tun: "#8ea6f2" },
+  { id: "binafsha", nomi: "Binafsha", kun: "#7043a6", tun: "#ba9af0" },
+  { id: "anor",     nomi: "Anor",     kun: "#ad2f4c", tun: "#f08ba1" }
+];
+
+/* Akkaunt va bulut (Firebase loyihasi «istigfor-sanagichi»).
+   Bu kalitlar sir emas: ular har bir saytda ochiq turadi, ma’lumotni esa
+   Firestore qoidalari himoya qiladi (har kim faqat o‘z hujjatini ko‘radi). */
+const FIREBASE_SOZLAMA = {
+  apiKey: "AIzaSyDyZDUxndvDgYfJjh1EXAP2Xz6CDoAsKyI",
+  authDomain: "istigfor-sanagichi.firebaseapp.com",
+  projectId: "istigfor-sanagichi",
+  storageBucket: "istigfor-sanagichi.firebasestorage.app",
+  messagingSenderId: "61385491924",
+  appId: "1:61385491924:web:ac66ff8a8b2358ac1c0241"
+};
+const PLAY_HAVOLA = "https://play.google.com/store/apps/details?id=uz.kuvonch.istigfor";
 
 
 /* ---------- B) HOLAT VA SAQLASH ----------
@@ -720,12 +1179,17 @@ const MARRALAR = [1000, 10000, 40000, 100000];   // katta marra hajmlari (odatda
      joriy: { astagfirulloh: 47 },                         ← har bir duoning hozirgi davradagi sanog‘i
      kunlar: { "2026-11-22": { jami: 247, davralar: 2 } }, ← har kungi hisob
      umumiy: 5310,                                         ← butun vaqt davomidagi jami
-     marra: { maqsad: 40000, soni: 5310, boshlangan: "2026-11-01" },   ← katta marra sari yo‘l
-     marralar: [ { maqsad: 40000, boshlangan: "...", tugagan: "..." } ], ← bajarilgan marralar
-     sozlamalar: { tebranish: true, ovoz: false, ekran: false, ovozUsuli: "zarba", sezgirlik: 3 }
+     marra: { maqsad: 10000, soni: 5310, boshlangan: "2026-11-01" },   ← katta marra sari yo‘l
+     marralar: [ { maqsad: 10000, boshlangan: "...", tugagan: "..." } ], ← bajarilgan marralar
+     zikrJami: { astagfirulloh: 4200, atubu: 1110 },       ← har bir duo bo‘yicha jami (1.3 versiyadan)
+     vaqt: 1766300000000,                                  ← oxirgi o‘zgarish vaqti (bulut bilan solishtirish uchun)
+     tozalangan: 0,                                        ← «Barcha hisobni o‘chirish» bosilgan vaqt
+     sozlamalar: { tebranish: true, ovoz: false, ekran: false, ovozUsuli: "zarba", sezgirlik: 3,
+                   mavzu: "avto", rang: "zumrad", eslatma: false, eslatmaVaqt: "20:00", grafikDavr: 7 }
    }
    Har o‘zgarishdan keyin holat brauzer xotirasiga (localStorage) yoziladi,
-   shuning uchun sahifani yopib qayta ochsangiz ham hisob saqlanib qoladi. */
+   shuning uchun sahifani yopib qayta ochsangiz ham hisob saqlanib qoladi.
+   Pro foydalanuvchi akkauntga kirgan bo‘lsa, holat bulutga ham yoziladi (I bo‘lim). */
 const SAQLASH_KALITI = "istigfor-sanagich-v1";
 
 function boshlangichHolat() {
@@ -735,52 +1199,74 @@ function boshlangichHolat() {
     joriy: {},
     kunlar: {},
     umumiy: 0,
-    marra: { maqsad: 40000, soni: 0, boshlangan: sanaKaliti(new Date()) },
+    marra: { maqsad: 10000, soni: 0, boshlangan: sanaKaliti(new Date()) },
     marralar: [],
-    sozlamalar: { tebranish: true, ovoz: false, ekran: false, ovozUsuli: "zarba", sezgirlik: 3 }
+    zikrJami: {},
+    vaqt: 0,
+    tozalangan: 0,
+    sozlamalar: {
+      tebranish: true, ovoz: false, ekran: false, ovozUsuli: "zarba", sezgirlik: 3,
+      mavzu: "avto", rang: "zumrad", eslatma: false, eslatmaVaqt: "20:00", grafikDavr: 7
+    }
+  };
+}
+
+/* Saqlangan (yoki bulutdan kelgan) holatni tekshiradi: yetishmagan qismlar to‘ldiriladi,
+   noto‘g‘ri qiymatlar odatiysiga almashtiriladi */
+function holatniTekshir(s) {
+  const toza = boshlangichHolat();
+  if (!s || typeof s !== "object") return toza;
+  const kunlar = s.kunlar && typeof s.kunlar === "object" ? s.kunlar : {};
+  // Marrasi yo‘q eski saqlanmada: shu paytgacha aytilganlar birinchi marraga qo‘shiladi
+  const marra = s.marra || {
+    soni: Number(s.umumiy) || 0,
+    boshlangan: Object.keys(kunlar).sort()[0]
+  };
+  return {
+    zikr: ZIKRLAR.some(z => z.id === s.zikr) ? s.zikr : toza.zikr,
+    maqsad: MAQSADLAR.includes(s.maqsad) ? s.maqsad : toza.maqsad,
+    joriy: s.joriy && typeof s.joriy === "object" ? s.joriy : {},
+    kunlar,
+    umumiy: Number(s.umumiy) || 0,
+    marra: {
+      maqsad: MARRALAR.includes(marra.maqsad) ? marra.maqsad : toza.marra.maqsad,
+      soni: Number(marra.soni) || 0,
+      boshlangan: marra.boshlangan || toza.marra.boshlangan
+    },
+    marralar: Array.isArray(s.marralar) ? s.marralar : [],
+    zikrJami: s.zikrJami && typeof s.zikrJami === "object" ? s.zikrJami : {},
+    vaqt: Number(s.vaqt) || 0,
+    tozalangan: Number(s.tozalangan) || 0,
+    sozlamalar: { ...toza.sozlamalar, ...(s.sozlamalar || {}) }
   };
 }
 
 /* Brauzer xotirasidan o‘qiydi. Xotira bo‘sh yoki buzilgan bo‘lsa, toza holatdan boshlaydi */
 function yuklash() {
-  const toza = boshlangichHolat();
   try {
-    const matn = localStorage.getItem(SAQLASH_KALITI);
-    if (!matn) return toza;
-    const s = JSON.parse(matn);
-    const kunlar = s.kunlar || {};
-    // Marrasi yo‘q eski saqlanmada: shu paytgacha aytilganlar birinchi marraga qo‘shiladi
-    const marra = s.marra || {
-      soni: Number(s.umumiy) || 0,
-      boshlangan: Object.keys(kunlar).sort()[0]
-    };
-    return {
-      zikr: ZIKRLAR.some(z => z.id === s.zikr) ? s.zikr : toza.zikr,
-      maqsad: MAQSADLAR.includes(s.maqsad) ? s.maqsad : toza.maqsad,
-      joriy: s.joriy || {},
-      kunlar,
-      umumiy: Number(s.umumiy) || 0,
-      marra: {
-        maqsad: MARRALAR.includes(marra.maqsad) ? marra.maqsad : toza.marra.maqsad,
-        soni: Number(marra.soni) || 0,
-        boshlangan: marra.boshlangan || toza.marra.boshlangan
-      },
-      marralar: Array.isArray(s.marralar) ? s.marralar : [],
-      sozlamalar: { ...toza.sozlamalar, ...(s.sozlamalar || {}) }
-    };
+    let matn = localStorage.getItem(SAQLASH_KALITI);
+    // Android ilovasining eski (1.2 va undan oldingi) versiyasidan qolgan hisob
+    if (!matn && window.Ilova && typeof window.Ilova.eskiHolat === "function") {
+      matn = window.Ilova.eskiHolat() || null;
+      if (matn) localStorage.setItem(SAQLASH_KALITI, matn);
+    }
+    return holatniTekshir(matn ? JSON.parse(matn) : null);
   } catch (xato) {
-    return toza;
+    return boshlangichHolat();
   }
 }
 
-/* Brauzer xotirasiga yozadi */
-function saqlash() {
+/* Brauzer xotirasiga yozadi. ozgarmadi = true bo‘lsa, o‘zgarish vaqti yangilanmaydi
+   (masalan, bulutdan kelgan holatni yozganda) */
+function saqlash(ozgarmadi) {
+  if (!ozgarmadi) holat.vaqt = Date.now();
   try {
     localStorage.setItem(SAQLASH_KALITI, JSON.stringify(holat));
   } catch (xato) {
     // Ba’zi brauzerlarda (masalan, maxfiy rejimda) xotira yopiq bo‘ladi.
     // Bunda sanash ishlayveradi, faqat sahifa yopilganda hisob saqlanmaydi.
   }
+  if (!ozgarmadi) bulutgaKeyinroq();   // Pro va akkaunt bo‘lsa, birozdan keyin bulutga ham yoziladi
 }
 
 let holat = yuklash();
@@ -791,6 +1277,7 @@ marraniTekshir();   // eski hisob marradan katta bo‘lsa, bajarilgan marralarga
 const OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const HAFTA_KUNLARI = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];  // getDay(): 0 = yakshanba
 const QISQA_KUNLAR = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
+const QISQA_OYLAR = ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"];
 
 /* Sanani "2026-11-22" ko‘rinishidagi kalitga aylantiradi (mahalliy vaqt bo‘yicha) */
 function sanaKaliti(sana) {
@@ -903,6 +1390,7 @@ function sanash() {
   kun.jami += 1;                                   // bugungi jami
   holat.umumiy += 1;                               // umumiy jami
   holat.marra.soni += 1;                           // katta marra sari
+  holat.zikrJami[id] = (holat.zikrJami[id] || 0) + 1;   // shu duo bo‘yicha jami
 
   // Maqsadga yetdikmi? (maqsad 0 bo‘lsa — cheksiz, tekshirilmaydi)
   if (holat.maqsad > 0 && holat.joriy[id] >= holat.maqsad) {
@@ -946,6 +1434,7 @@ function bittaOrqaga() {
   kun.jami = Math.max(0, kun.jami - 1);
   holat.umumiy = Math.max(0, holat.umumiy - 1);
   holat.marra.soni = Math.max(0, holat.marra.soni - 1);
+  holat.zikrJami[id] = Math.max(0, (holat.zikrJami[id] || 0) - 1);
   saqlash();
   chizish();
 }
@@ -976,6 +1465,7 @@ async function hammasiniOchirish() {
   const marraHajmi = holat.marra.maqsad;
   holat = { ...boshlangichHolat(), zikr, maqsad, sozlamalar };
   holat.marra.maqsad = marraHajmi;
+  holat.tozalangan = Date.now();   // bulutdagi eski hisob qaytib kelmasligi uchun belgi
   saqlash();
   chizish();
   xabarKorsat("Hisob tozalandi");
@@ -995,8 +1485,12 @@ function marraniTekshir() {
   return bajarildi;
 }
 
-/* Marra hajmini tanlaydi (1 000, 10 000, 40 000, 100 000) */
+/* Marra hajmini tanlaydi (1 000, 10 000; Pro bilan 40 000, 100 000) */
 function marraHajminiTanla(hajm) {
+  if (PRO_MARRALAR.includes(hajm) && !proBormi()) {
+    proTaklif("marra");
+    return;
+  }
   holat.marra.maqsad = hajm;
   if (marraniTekshir()) xabarKorsat("Marra bajarildi! Alloh qabul qilsin!");
   saqlash();
@@ -1177,7 +1671,7 @@ function ovozHolatiniChiz(faol) {
   el.ovozHolatMatn.textContent = ovozIshorasi();
   el.ovozEshitildi.textContent = "";
   el.zarbaQismi.hidden = joriyUsul !== "zarba";
-  el.tasbeh.classList.toggle("tinglayapti", faol);
+  el.tasbehDoira.classList.toggle("tinglayapti", faol);
 }
 
 
@@ -1407,7 +1901,7 @@ function sozBoyichaToxtat() {
 
 
 /* ---------- F) EKRANNI YANGILASH ---------- */
-const el = {};   // sahifadagi elementlar: el.raqam, el.tasbeh ... (id bo‘yicha, pastda to‘ldiriladi)
+const el = {};   // sahifadagi elementlar: el.raqam, el.tasbehDoira ... (id bo‘yicha, pastda to‘ldiriladi)
 const kamHarakat = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* Holatga qarab sahifadagi hamma narsani yangilaydi */
@@ -1434,7 +1928,7 @@ function chizish() {
   el.raqam.textContent = formatla(tabrik ? holat.maqsad : sanoq);
   el.maqsadYozuv.textContent = holat.maqsad > 0 ? "/ " + formatla(holat.maqsad) : "maqsadsiz";
   el.ishora.hidden = holat.umumiy > 0;          // maslahat faqat birinchi marta ko‘rinadi
-  el.tasbeh.classList.toggle("tabrik", tabrik);
+  el.tasbehDoira.classList.toggle("tabrik", tabrik);
   const yoniq = yoniqDonalar(sanoq);
   el.donalar.querySelectorAll(".dona").forEach((dona, i) => dona.classList.toggle("yoniq", i < yoniq));
 
@@ -1457,10 +1951,18 @@ function chizish() {
   // 6) Katta marra
   marraniChiz();
 
-  // 7) So‘nggi 7 kun grafigi
-  haftaniChiz();
+  // 7) Grafik (7 kun, 30 kun yoki 12 oy) va to‘liq statistika
+  grafikniChiz();
+  toliqStatniChiz();
 
-  // 8) Sozlamalar
+  // 8) Sozlamalar va ko‘rinish
+  el.mavzular.querySelectorAll("button").forEach(t => {
+    t.setAttribute("aria-pressed", String(t.dataset.mavzu === holat.sozlamalar.mavzu));
+  });
+  const rang = proBormi() ? holat.sozlamalar.rang : "zumrad";
+  el.ranglar.querySelectorAll(".rang").forEach(t => t.setAttribute("aria-checked", String(t.dataset.rang === rang)));
+  el.eslatmaYoq.checked = Boolean(holat.sozlamalar.eslatma && proBormi() && eslatmaMumkin());
+  el.eslatmaVaqt.value = holat.sozlamalar.eslatmaVaqt || "20:00";
   el.sozTebranish.checked = holat.sozlamalar.tebranish && !el.sozTebranish.disabled;
   el.sozOvoz.checked = holat.sozlamalar.ovoz;
   el.sozEkran.checked = holat.sozlamalar.ekran && !el.sozEkran.disabled;
@@ -1536,9 +2038,19 @@ function donalarniYasash() {
   el.donalar.innerHTML = svg;
 }
 
-/* Grafikning 7 ta ustuni, kun nomlari va jadval qatorlarini yasaydi (bir marta) */
-function grafikniYasash() {
-  for (let i = 0; i < 7; i++) {
+/* Grafik ustunlari, ostidagi yozuvlar va jadval qatorlarini yasaydi.
+   Davr almashganda (7 kun, 30 kun, 12 oy) ustunlar soni o‘zgargani uchun qayta yasaladi */
+let grafikUstunlari = 0;
+function grafikniYasash(soni) {
+  if (grafikUstunlari === soni) return;
+  grafikUstunlari = soni;
+  el.ustunlar.innerHTML = "";
+  el.kunNomlari.innerHTML = "";
+  el.jadval.innerHTML = "";
+  const ustunlarTartibi = `repeat(${soni}, minmax(0, 1fr))`;
+  el.ustunlar.style.gridTemplateColumns = ustunlarTartibi;
+  el.kunNomlari.style.gridTemplateColumns = ustunlarTartibi;
+  for (let i = 0; i < soni; i++) {
     const ustun = document.createElement("div");
     ustun.className = "ustun";
     ustun.tabIndex = 0;
@@ -1554,17 +2066,56 @@ function grafikniYasash() {
   }
 }
 
-/* Grafikni joriy ma’lumot bilan yangilaydi */
-function haftaniChiz() {
-  // So‘nggi 7 kun: eng eskisidan bugungacha
-  const kunlar = [];
-  for (let n = 6; n >= 0; n--) {
-    const sana = kunlarOldin(n);
-    kunlar.push({ sana, jami: kunMalumoti(sana).jami, bugunmi: n === 0 });
+/* Tanlangan davr bo‘yicha ustunlar: [{ jami, joriy, yozuv, toliq }], eng eskisidan hozirgisigacha.
+   davr: 7 yoki 30 — kunlar bo‘yicha, 12 — oylar bo‘yicha */
+function grafikMalumoti(davr) {
+  const natija = [];
+  if (davr === 12) {
+    const bugun = new Date();
+    for (let n = 11; n >= 0; n--) {
+      const oy = new Date(bugun.getFullYear(), bugun.getMonth() - n, 1, 12);
+      const oyKaliti = sanaKaliti(oy).slice(0, 7);          // "2026-12"
+      let jami = 0;
+      for (const [kalit, kun] of Object.entries(holat.kunlar)) {
+        if (kalit.startsWith(oyKaliti)) jami += kun.jami || 0;
+      }
+      const oyNomi = OYLAR[oy.getMonth()];
+      natija.push({
+        jami,
+        joriy: n === 0,
+        yozuv: n === 0 ? "Shu oy" : QISQA_OYLAR[oy.getMonth()],
+        toliq: `${oyNomi[0].toUpperCase() + oyNomi.slice(1)} ${oy.getFullYear()}`
+      });
+    }
+    return natija;
   }
-  const engKop = Math.max(...kunlar.map(k => k.jami));
+  for (let n = davr - 1; n >= 0; n--) {
+    const sana = kunlarOldin(n);
+    let yozuv;
+    if (n === 0) yozuv = "Bugun";
+    else if (davr === 7) yozuv = QISQA_KUNLAR[sana.getDay()];
+    else yozuv = n % 5 === 0 ? String(sana.getDate()) : "";   // 30 kunda har 5-kun sanasi yoziladi
+    natija.push({ jami: kunMalumoti(sana).jami, joriy: n === 0, yozuv, toliq: toliqSana(sana) });
+  }
+  return natija;
+}
+
+/* Grafikni joriy ma’lumot bilan yangilaydi. 30 kun va 12 oy — Pro */
+function grafikniChiz() {
+  const tanlangan = holat.sozlamalar.grafikDavr;
+  const davr = proBormi() && (tanlangan === 30 || tanlangan === 12) ? tanlangan : 7;
+  grafikniYasash(davr);
+  const ustunMalumoti = grafikMalumoti(davr);
+  const nomi = davr === 12 ? "So‘nggi 12 oy" : `So‘nggi ${davr} kun`;
+  el.grafikNomi.textContent = nomi;
+  el.jadvalNomi.textContent = `${nomi}dagi istig‘forlar soni`;
+  el.davrlar.querySelectorAll("button").forEach(t => {
+    t.setAttribute("aria-pressed", String(Number(t.dataset.davr) === davr));
+  });
+
+  const engKop = Math.max(...ustunMalumoti.map(k => k.jami));
   const tepa = chiroyliChegara(engKop);
-  const engKopIndeks = kunlar.findIndex(k => k.jami === engKop);
+  const engKopIndeks = ustunMalumoti.findIndex(k => k.jami === engKop);
 
   // Chapdagi o‘q yozuvlari: 0, o‘rtasi, tepasi
   el.oqYozuvlar.innerHTML = [0, tepa / 2, tepa]
@@ -1574,23 +2125,64 @@ function haftaniChiz() {
   const ustunlar = el.ustunlar.children;
   const nomlar = el.kunNomlari.children;
   const qatorlar = el.jadval.rows;
-  kunlar.forEach((k, i) => {
-    const matn = `${toliqSana(k.sana)}: ${formatla(k.jami)} ta`;
+  ustunMalumoti.forEach((k, i) => {
+    const matn = `${k.toliq}: ${formatla(k.jami)} ta`;
     const ustun = ustunlar[i];
     ustun.style.setProperty("--h", (k.jami / tepa * 100) + "%");
-    ustun.classList.toggle("bugungi", k.bugunmi);
+    ustun.classList.toggle("bugungi", k.joriy);
     ustun.dataset.matn = matn;
     ustun.setAttribute("aria-label", matn);
-    // Raqam faqat bugungi va eng ko‘p aytilgan kun ustida yoziladi, qolganlari — sichqoncha bilan
-    const yozilsinmi = k.jami > 0 && (k.bugunmi || i === engKopIndeks);
+    // Raqam faqat bugungi (shu oy) va eng ko‘p aytilgan ustun tepasida yoziladi, qolganlari — bosilganda
+    const yozilsinmi = k.jami > 0 && (k.joriy || i === engKopIndeks);
     ustun.querySelector(".yorliq").textContent = yozilsinmi ? qisqaSon(k.jami) : "";
 
-    nomlar[i].textContent = k.bugunmi ? "Bugun" : QISQA_KUNLAR[k.sana.getDay()];
-    nomlar[i].className = k.bugunmi ? "bugungi" : "";
+    nomlar[i].textContent = k.yozuv;
+    nomlar[i].className = k.joriy ? "bugungi" : "";
 
-    qatorlar[i].cells[0].textContent = toliqSana(k.sana);
+    qatorlar[i].cells[0].textContent = k.toliq;
     qatorlar[i].cells[1].textContent = k.jami;
   });
+}
+
+/* To‘liq statistika (Pro): rekordlar va duolar bo‘yicha jami */
+function toliqStatniChiz() {
+  if (!proBormi()) return;
+  const kalitlar = Object.keys(holat.kunlar).filter(k => (holat.kunlar[k].jami || 0) > 0).sort();
+
+  // Bir kunda eng ko‘p aytilgani va jami davralar
+  let engKop = 0, engKopKun = "", davralar = 0;
+  for (const [kalit, kun] of Object.entries(holat.kunlar)) {
+    if ((kun.jami || 0) > engKop) { engKop = kun.jami; engKopKun = kalit; }
+    davralar += kun.davralar || 0;
+  }
+
+  // Eng uzun ketma-ketlik: istig‘for aytilgan kunlar uzluksiz davom etgan eng uzun qator
+  let engUzun = 0, joriy = 0, oldingi = null;
+  for (const kalit of kalitlar) {
+    const sana = kalitdanSana(kalit);
+    joriy = oldingi && Math.round((sana - oldingi) / 86400000) === 1 ? joriy + 1 : 1;
+    engUzun = Math.max(engUzun, joriy);
+    oldingi = sana;
+  }
+
+  // Shu oydagi jami
+  const oyKaliti = sanaKaliti(new Date()).slice(0, 7);
+  const shuOy = kalitlar.filter(k => k.startsWith(oyKaliti)).reduce((yig, k) => yig + holat.kunlar[k].jami, 0);
+
+  el.rekordKun.textContent = formatla(engKop);
+  el.rekordKunNom.textContent = engKop ? `Bir kunda eng ko‘p (${qisqaSana(engKopKun)})` : "Bir kunda eng ko‘p";
+  el.rekordKetma.textContent = formatla(engUzun);
+  el.rekordOy.textContent = formatla(shuOy);
+  el.rekordOyNom.textContent = `Shu oyda (${OYLAR[new Date().getMonth()]})`;
+  el.rekordDavra.textContent = formatla(davralar);
+
+  // Duolar bo‘yicha: eng ko‘p aytilganiga nisbatan chiziq
+  const sonlar = ZIKRLAR.map(z => holat.zikrJami[z.id] || 0);
+  const eng = Math.max(1, ...sonlar);
+  el.duolarRoyxat.innerHTML = sonlar.some(n => n > 0)
+    ? ZIKRLAR.map((z, i) => `<li><span class="duo-qator"><span>${z.nomi}</span><b>${formatla(sonlar[i])}</b></span>`
+        + `<span class="chiziqcha" aria-hidden="true"><span style="width: ${(sonlar[i] / eng * 100).toFixed(1)}%"></span></span></li>`).join("")
+    : '<li class="eslatma">Har bir duo bo‘yicha hisob shu versiyadan boshlab yig‘iladi.</li>';
 }
 
 /* Ustun ustiga kelganda (yoki bosganda) aniq sonni ko‘rsatadi */
@@ -1612,9 +2204,612 @@ function maslahatYashir() {
 }
 
 
+/* ---------- H) PRO: BEPUL VA PULLI VERSIYA ----------
+   Pro bir marta sotib olinadi (Google Play, Android ilovasida) va umrbod ochiq qoladi.
+   Pro ikki yo‘l bilan ochiladi:
+     1) ilova    — shu telefondagi Google Play xaridi (ilova tekshirib, proHolati() ga yuboradi);
+     2) akkaunt  — xarid akkauntga yozilgan bo‘lsa: shunda saytda va boshqa telefonda ham ochiladi.
+   Pro imkoniyatlari: ovoz bilan sanash, 40 000 / 100 000 marra va to‘liq statistika,
+   kunlik eslatma va ranglar, bulutda saqlash. Sanash, duolar va asosiy hisob — bepul. */
+const PRO_KALITI = "istigfor-pro-v1";
+const QULF_SVG = '<svg class="qulf pro-qulf" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
+
+function proniOqi() {
+  try {
+    const s = JSON.parse(localStorage.getItem(PRO_KALITI) || "{}");
+    return { ilova: Boolean(s.ilova), akkaunt: Boolean(s.akkaunt), narx: String(s.narx || "") };
+  } catch (xato) {
+    return { ilova: false, akkaunt: false, narx: "" };
+  }
+}
+let pro = proniOqi();          // { ilova, akkaunt, narx } — oxirgi ma’lum holat (internetsiz ochilganda ham)
+let proTayyor = false;         // ilovada: Google Play to‘lov xizmatiga ulandimi
+
+function proBormi() {
+  return Boolean(pro.ilova || pro.akkaunt);
+}
+
+function proniSaqla() {
+  try { localStorage.setItem(PRO_KALITI, JSON.stringify(pro)); } catch (xato) { /* xotira yopiq */ }
+}
+
+/* Ilovada Google Play orqali sotib olish mumkinmi */
+function ilovaBillingBormi() {
+  return Boolean(window.Ilova && typeof window.Ilova.proSotibOl === "function");
+}
+
+const PRO_SABABLARI = {
+  ovoz: "Ovoz bilan sanash Pro bilan ochiladi: duoni aytsangiz, telefon o‘zi sanaydi.",
+  marra: "40 000 va 100 000 marra Pro bilan ochiladi.",
+  stat: "To‘liq statistika Pro bilan ochiladi: rekordlar, oylik hisob, duolar bo‘yicha jami, 30 kunlik va 12 oylik grafik.",
+  rang: "Zumraddan boshqa ranglar Pro bilan ochiladi.",
+  eslatma: "Kunlik eslatma Pro bilan ochiladi: belgilangan vaqtda telefon istig‘forni eslatadi.",
+  umumiy: "Pro bir marta sotib olinadi va umrbod ochiq qoladi."
+};
+
+/* Pro oynasi: nima uchun Pro kerakligi va sotib olish tugmasi */
+function proTaklif(sabab) {
+  const ilovada = ilovaBillingBormi();
+  el.proOynaSabab.textContent = PRO_SABABLARI[sabab] || PRO_SABABLARI.umumiy;
+  el.proOynaOl.textContent = ilovada ? `Pro'ni ochish — ${pro.narx || "$1"}` : "Batafsil";
+  el.proOynaIzoh.textContent = ilovada
+    ? "Bir marta to‘lanadi, umrbod. Obuna emas."
+    : "Pro Android ilovasida bir marta $1 ga sotib olinadi. Keyin shu akkaunt bilan saytga kirsangiz, Pro bu yerda ham ochiladi.";
+  if (!el.proOyna.open) el.proOyna.showModal();
+}
+
+/* Pro oynasidagi asosiy tugma */
+function proniSotibOl() {
+  if (ilovaBillingBormi()) {
+    window.Ilova.proSotibOl();          // Google Play to‘lov oynasi; natija proHolati() ga keladi
+    return;
+  }
+  // Saytda: Profil bo‘limidagi Pro paneli (u yerda Google Play havolasi bor)
+  if (el.proOyna.open) el.proOyna.close();
+  oynaniOch("profil");
+  el.proPanel.scrollIntoView({ behavior: kamHarakat.matches ? "auto" : "smooth", block: "start" });
+}
+
+/* Android ilovasi Google Play xaridi haqidagi xabarni shu yerga yuboradi:
+   { bor: true/false, narx: "12 000 so‘m", tayyor: true, kutilmoqda: true, xato: "..." } */
+window.proHolati = function (m) {
+  m = m || {};
+  const oldin = proBormi();
+  if (typeof m.bor === "boolean") pro.ilova = m.bor;
+  if (m.narx) pro.narx = String(m.narx);
+  if (typeof m.tayyor === "boolean") proTayyor = m.tayyor;
+  proniSaqla();
+  if (m.kutilmoqda) xabarKorsat("To‘lov tasdiqlanishi kutilmoqda. Tasdiqlangach, Pro o‘zi ochiladi.");
+  if (m.xato) xabarKorsat(m.xato);
+  if (!oldin && proBormi()) {
+    xabarKorsat("Pro ochildi. Rahmat! Alloh qabul qilsin.");
+    if (el.proOyna.open) el.proOyna.close();
+  }
+  if (pro.ilova && foydalanuvchi && !akkauntPro) proniAkkauntgaYoz();
+  proOzgardi();
+};
+
+/* Pro holati o‘zgarganda: qulflar, rang, eslatma va bulut yangilanadi */
+function proOzgardi() {
+  proniChiz();
+  mavzuniQoy();
+  if (!proBormi() && ovozFaol) ovozniToxtat();
+  eslatmaniTatbiqEt();
+  chizish();
+  akkauntniChiz();
+  if (proBormi()) sinxronla();
+}
+
+/* Pro bilan bog‘liq yozuv va tugmalar */
+function proniChiz() {
+  document.documentElement.classList.toggle("pro", proBormi());
+  const ilovada = ilovaBillingBormi();
+  el.proNarx.textContent = pro.narx || "$1";
+  el.proOlTugma.textContent = ilovada ? `Pro'ni ochish — ${pro.narx || "$1"}` : "Google Play'da ochish";
+  el.proTiklashTugma.hidden = !ilovada;
+  el.proIzoh.textContent = ilovada
+    ? (proTayyor ? "To‘lov Google Play orqali xavfsiz amalga oshiriladi." : "Google Play to‘lov xizmatiga ulanmoqda…")
+    : "Pro Android ilovasida (Google Play) sotib olinadi. Keyin shu akkaunt bilan saytga kirsangiz, Pro bu yerda ham ochiladi.";
+}
+
+
+/* ---------- I) AKKAUNT VA BULUTDA SAQLASH ----------
+   Akkaunt bepul: Google yoki pochta bilan kirish mumkin. Ilovada sotib olingan Pro
+   akkauntga yoziladi, shuning uchun saytda va boshqa telefonda ham ochiladi.
+   Pro foydalanuvchining hisobi bulutga ham yoziladi va boshqa qurilmadagi hisob bilan
+   birlashtiriladi. Firebase kodi alohida faylda (bulut.js), sahifa ochilgach yuklanadi:
+   internet bo‘lmasa ham sanash ishlayveradi. */
+let bulut = null;                 // bulut.js moduli (yuklangach)
+let bulutHolat = "yuklanmoqda";   // "yuklanmoqda" | "tayyor" | "xato"
+let foydalanuvchi = null;         // kirgan foydalanuvchi: { uid, ism, email, rasm, usul, kirganVaqt }
+let akkauntPro = false;           // akkauntga Pro yozilganmi
+let oxirgiSinx = null;            // bulut bilan oxirgi muvaffaqiyatli almashish vaqti
+let sinxXatosi = "";
+let kirishUsuli = "kirish";       // pochta formasi: "kirish" yoki "royxat"
+let bandmi = false;               // kirish ketyapti: tugmalar vaqtincha o‘chadi
+
+// Faqat sinash uchun: kompyuterda ?emulyator manzili bilan ochilsa, Firebase emulyatoriga ulanadi
+const EMULYATOR = ["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).has("emulyator");
+
+/* bulut.js ni yuklab, Firebase'ni ishga tushiradi */
+async function bulutniYukla(qaytadan) {
+  bulutHolat = "yuklanmoqda";
+  akkauntniChiz();
+  try {
+    bulut = await import(qaytadan ? `./bulut.js?v=${Date.now()}` : "./bulut.js");
+    bulut.boshlash(FIREBASE_SOZLAMA, { ilovada: Boolean(window.Ilova), emulyator: EMULYATOR });
+    bulutHolat = "tayyor";
+    bulut.kuzat(foydalanuvchiOzgardi);
+  } catch (xato) {
+    bulut = null;
+    bulutHolat = "xato";
+  }
+  akkauntniChiz();
+}
+
+/* Kirish yoki chiqish bo‘lganda (sahifa ochilganda ham bir marta) chaqiriladi */
+async function foydalanuvchiOzgardi(f) {
+  const oldingi = foydalanuvchi;
+  foydalanuvchi = f;
+  akkauntPro = false;
+  oxirgiSinx = null;
+  sinxXatosi = "";
+  if (!f) {
+    if (pro.akkaunt) {
+      pro.akkaunt = false;
+      proniSaqla();
+      proOzgardi();
+    }
+    akkauntniChiz();
+    return;
+  }
+  if (!oldingi || oldingi.uid !== f.uid) formaXatosi("");
+  akkauntniChiz();
+  try {
+    const hujjat = await bulut.hujjatniOl(f.uid);
+    if (!foydalanuvchi || foydalanuvchi.uid !== f.uid) return;     // bu orada chiqib ketdi
+    akkauntPro = Boolean(hujjat && hujjat.pro);
+    if (pro.ilova && !akkauntPro) await proniAkkauntgaYoz();      // ilovadagi xarid akkauntga yoziladi
+    if (pro.akkaunt !== akkauntPro) {
+      pro.akkaunt = akkauntPro;
+      proniSaqla();
+    }
+    proOzgardi();                                                  // ichida bulut bilan almashish ham bor
+  } catch (xato) {
+    sinxXatosi = bulutXatoMatni(xato);                             // internetsiz: oxirgi ma’lum Pro holati qoladi
+  }
+  akkauntniChiz();
+}
+
+async function proniAkkauntgaYoz() {
+  if (!bulut || !foydalanuvchi) return;
+  try {
+    await bulut.proniYoz(foydalanuvchi.uid);
+    akkauntPro = true;
+    pro.akkaunt = true;
+    proniSaqla();
+  } catch (xato) {
+    // keyingi kirishda yana urinib ko‘riladi
+  }
+}
+
+/* --- Bulut bilan almashish ---
+   Har bir qurilma bulutdagi holatning qaysi nusxasini oxirgi marta ko‘rganini eslab qoladi
+   (vaqt bo‘yicha). Shunga qarab:
+     - faqat shu yerda o‘zgargan bo‘lsa — bulutga yoziladi;
+     - faqat bulutda (boshqa qurilmada) o‘zgargan bo‘lsa — bulutdagisi olinadi;
+     - ikkalasida ham o‘zgargan bo‘lsa — birlashtiriladi (birlashtir() funksiyasi). */
+const SINX_KALITI = "istigfor-sinx-v1";
+
+function sinxVaqti(uid) {
+  try { return Number(JSON.parse(localStorage.getItem(SINX_KALITI) || "{}")[uid]) || 0; }
+  catch (xato) { return 0; }
+}
+function sinxVaqtiniYoz(uid, vaqt) {
+  try {
+    const m = JSON.parse(localStorage.getItem(SINX_KALITI) || "{}");
+    m[uid] = vaqt;
+    localStorage.setItem(SINX_KALITI, JSON.stringify(m));
+  } catch (xato) { /* xotira yopiq */ }
+}
+
+/* Har o‘zgarishdan 8 soniya keyin bulutga yoziladi (har bosishda emas) */
+let sinxTaymeri = null;
+function bulutgaKeyinroq() {
+  if (!bulut || !foydalanuvchi || !proBormi()) return;
+  clearTimeout(sinxTaymeri);
+  sinxTaymeri = setTimeout(sinxronla, 8000);
+}
+
+let sinxBand = false;
+let sinxYana = false;
+async function sinxronla() {
+  if (!bulut || !foydalanuvchi || !proBormi()) return;
+  if (sinxBand) { sinxYana = true; return; }
+  sinxBand = true;
+  clearTimeout(sinxTaymeri);
+  akkauntniChiz();
+  const uid = foydalanuvchi.uid;
+  try {
+    const hujjat = await bulut.hujjatniOl(uid);
+    if (!foydalanuvchi || foydalanuvchi.uid !== uid) return;
+    let bulutdagi = null;
+    if (hujjat && typeof hujjat.holat === "string") {
+      try { bulutdagi = holatniTekshir(JSON.parse(hujjat.holat)); } catch (xato) { bulutdagi = null; }
+    }
+    const oxirgi = sinxVaqti(uid);
+    const shuYerdaOzgargan = holat.vaqt > oxirgi;
+    const bulutdaOzgargan = Boolean(bulutdagi) && bulutdagi.vaqt !== oxirgi;
+    let yuborish = false;
+    if (!bulutdagi) {
+      yuborish = true;
+    } else if (bulutdaOzgargan && !shuYerdaOzgargan) {
+      holat = bulutdagi;                       // boshqa qurilmadagi yangiroq hisob
+      holatYangilandi();
+    } else if (bulutdaOzgargan && shuYerdaOzgargan) {
+      holat = birlashtir(holat, bulutdagi);    // ikkalasida o‘zgargan: birlashtiriladi
+      holatYangilandi();
+      yuborish = true;
+    } else if (shuYerdaOzgargan) {
+      yuborish = true;
+    }
+    if (yuborish) {
+      const vaqt = holat.vaqt;
+      await bulut.hujjatniYoz(uid, { holat: JSON.stringify(holat), versiya: 1 });
+      sinxVaqtiniYoz(uid, vaqt);
+    } else {
+      sinxVaqtiniYoz(uid, holat.vaqt);
+    }
+    oxirgiSinx = new Date();
+    sinxXatosi = "";
+  } catch (xato) {
+    sinxXatosi = bulutXatoMatni(xato);
+  } finally {
+    sinxBand = false;
+    akkauntniChiz();
+    if (sinxYana) {
+      sinxYana = false;
+      setTimeout(sinxronla, 1500);
+    }
+  }
+}
+
+/* Bulutdan kelgan holat shu qurilmaga yozilib, ekran yangilanadi */
+function holatYangilandi() {
+  marraniTekshir();
+  saqlash(true);
+  mavzuniQoy();
+  eslatmaniTatbiqEt();
+  chizish();
+}
+
+/* Ikki qurilmadagi hisobni birlashtiradi. Hech bir hisob ikki marta qo‘shilmaydi:
+   har kun uchun ikkalasidan kattasi olinadi (bir kunda ikki joyda sanalgan bo‘lsa, kattasi qoladi).
+   Sozlamalar, tanlangan duo va joriy davra — keyinroq o‘zgargan qurilmadan olinadi.
+   Bir qurilmada «Barcha hisobni o‘chirish» bosilgan bo‘lsa, o‘sha tozalangan holat olinadi:
+   ikkinchi qurilmadagi eski hisob qaytib kelmaydi. */
+function birlashtir(a, b) {
+  if (a.tozalangan !== b.tozalangan) {
+    const tozalangani = a.tozalangan > b.tozalangan ? a : b;   // keyinroq tozalangan tomon
+    return { ...tozalangani, vaqt: Date.now() };
+  }
+  const yangi = a.vaqt >= b.vaqt ? a : b;
+  const eski = yangi === a ? b : a;
+  const natija = holatniTekshir(JSON.parse(JSON.stringify(yangi)));
+
+  for (const [kalit, kun] of Object.entries(eski.kunlar)) {
+    const bor = natija.kunlar[kalit] || { jami: 0, davralar: 0 };
+    natija.kunlar[kalit] = {
+      jami: Math.max(bor.jami || 0, kun.jami || 0),
+      davralar: Math.max(bor.davralar || 0, kun.davralar || 0)
+    };
+  }
+  natija.umumiy = Math.max(natija.umumiy, eski.umumiy);
+  for (const [id, son] of Object.entries(eski.zikrJami)) {
+    natija.zikrJami[id] = Math.max(natija.zikrJami[id] || 0, Number(son) || 0);
+  }
+  // Bir xil marra (bir kunda boshlangan, bir xil hajm) bo‘lsa — kattasi
+  if (natija.marra.boshlangan === eski.marra.boshlangan && natija.marra.maqsad === eski.marra.maqsad) {
+    natija.marra.soni = Math.max(natija.marra.soni, eski.marra.soni);
+  }
+  // Bajarilgan marralar: ikkalasidagisi, takrorlarsiz, eng yangisi tepada
+  const kaliti = m => `${m.maqsad}|${m.boshlangan}|${m.tugagan}`;
+  const borlari = new Set(natija.marralar.map(kaliti));
+  eski.marralar.forEach(m => { if (!borlari.has(kaliti(m))) natija.marralar.push(m); });
+  natija.marralar.sort((x, y) => String(y.tugagan).localeCompare(String(x.tugagan)));
+  natija.tozalangan = Math.max(a.tozalangan, b.tozalangan);
+  natija.vaqt = Date.now();
+  return natija;
+}
+
+/* --- Xato xabarlari (Firebase kodlari bo‘yicha) --- */
+const XATO_MATNLARI = {
+  "auth/invalid-email": "Pochta manzili noto‘g‘ri yozilgan.",
+  "auth/missing-email": "Pochta manzilini kiriting.",
+  "auth/missing-password": "Parolni kiriting.",
+  "auth/weak-password": "Parol kamida 6 belgidan iborat bo‘lsin.",
+  "auth/password-does-not-meet-requirements": "Parol kamida 6 belgidan iborat bo‘lsin.",
+  "auth/email-already-in-use": "Bu pochta bilan akkaunt allaqachon bor. «Kirish»ni tanlang.",
+  "auth/invalid-credential": "Pochta yoki parol noto‘g‘ri.",
+  "auth/invalid-login-credentials": "Pochta yoki parol noto‘g‘ri.",
+  "auth/wrong-password": "Pochta yoki parol noto‘g‘ri.",
+  "auth/user-not-found": "Bu pochta bilan akkaunt topilmadi. «Ro‘yxatdan o‘tish»ni tanlang.",
+  "auth/too-many-requests": "Juda ko‘p urinish bo‘ldi. Birozdan keyin qayta urinib ko‘ring.",
+  "auth/network-request-failed": "Internet yo‘q yoki serverga ulanib bo‘lmadi.",
+  "auth/popup-blocked": "Brauzer kirish oynasini to‘sib qo‘ydi. Oynaga ruxsat bering va qayta bosing.",
+  "auth/unauthorized-domain": "Bu manzildan Google bilan kirib bo‘lmaydi.",
+  "auth/operation-not-supported-in-this-environment": "Bu yerda Google bilan kirib bo‘lmaydi. Saytni oddiy brauzerda oching.",
+  "auth/operation-not-allowed": "Bu usul bilan kirish hozircha yoqilmagan.",
+  "auth/user-disabled": "Bu akkaunt o‘chirib qo‘yilgan.",
+  "auth/requires-recent-login": "Xavfsizlik uchun akkauntdan chiqib, qaytadan kiring.",
+  "auth/internal-error": "Kirishda xatolik yuz berdi. Qayta urinib ko‘ring.",
+  "permission-denied": "Bulutdagi hisobga ruxsat yo‘q.",
+  "unavailable": "Internet yo‘q: hisob bulutga keyinroq yoziladi."
+};
+const JIM_XATOLAR = ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"];
+
+function bulutXatoMatni(xato) {
+  const kod = (xato && xato.code) || "";
+  return XATO_MATNLARI[kod] || `Xatolik yuz berdi${kod ? ` (${kod})` : ""}. Qayta urinib ko‘ring.`;
+}
+
+function formaXatosi(matn) {
+  el.formaXato.textContent = matn || "";
+  el.formaXato.hidden = !matn;
+}
+
+/* Akkaunt panelini holatga qarab chizadi */
+function akkauntniChiz() {
+  const tayyor = bulutHolat === "tayyor";
+  el.akkauntHolat.hidden = tayyor;
+  el.akkauntHolat.textContent = bulutHolat === "xato"
+    ? "Akkaunt qismi ochilmadi: internetni tekshiring. Sanash va hisob internetsiz ham ishlaydi."
+    : "Akkaunt yuklanmoqda…";
+  el.akkauntQayta.hidden = bulutHolat !== "xato";
+  el.kirishQismi.hidden = !tayyor || Boolean(foydalanuvchi);
+  el.foydalanuvchiQismi.hidden = !tayyor || !foydalanuvchi;
+  [el.googleTugma, el.pochtaTugma, el.parolUnutdim, el.chiqishTugma, el.akkauntOchirTugma].forEach(t => { t.disabled = bandmi; });
+  el.sinxTugma.disabled = sinxBand;
+
+  if (foydalanuvchi) {
+    const ism = foydalanuvchi.ism || foydalanuvchi.email.split("@")[0] || "Foydalanuvchi";
+    el.foydIsm.textContent = ism;
+    el.foydEmail.textContent = foydalanuvchi.email;
+    el.avatar.textContent = foydalanuvchi.rasm ? "" : ism.charAt(0).toUpperCase();
+    el.avatar.style.backgroundImage = foydalanuvchi.rasm ? `url("${encodeURI(foydalanuvchi.rasm)}")` : "";
+    el.bulutHolati.textContent = bulutHolatMatni();
+  }
+
+  const royxat = kirishUsuli === "royxat";
+  el.tabKirish.setAttribute("aria-pressed", String(!royxat));
+  el.tabRoyxat.setAttribute("aria-pressed", String(royxat));
+  el.ismQator.hidden = !royxat;
+  el.pochtaTugma.textContent = royxat ? "Ro‘yxatdan o‘tish" : "Kirish";
+  el.parolKiritish.setAttribute("autocomplete", royxat ? "new-password" : "current-password");
+  el.parolUnutdim.hidden = royxat;
+  el.saqlashIzoh.textContent = proBormi() && foydalanuvchi
+    ? "Hisob shu qurilmada va bulutda (akkauntingizda) saqlanadi."
+    : "Hisob shu qurilmada saqlanadi. Pro bilan akkauntga kirsangiz, bulutda ham saqlanadi.";
+}
+
+function bulutHolatMatni() {
+  if (!proBormi()) return "Bepul versiya. Pro bilan hisobingiz bulutda ham saqlanadi.";
+  if (sinxBand) return "Bulut bilan almashilmoqda…";
+  if (sinxXatosi) return sinxXatosi;
+  if (oxirgiSinx) {
+    const vaqt = `${String(oxirgiSinx.getHours()).padStart(2, "0")}:${String(oxirgiSinx.getMinutes()).padStart(2, "0")}`;
+    return `Pro ochiq. Hisob bulutda saqlangan (${vaqt}).`;
+  }
+  return "Pro ochiq. Hisob bulutda saqlanadi.";
+}
+
+/* Biror ish tugaguncha kirish tugmalarini o‘chirib turadi */
+async function band(ish) {
+  if (bandmi) return;
+  bandmi = true;
+  akkauntniChiz();
+  try {
+    await ish();
+  } finally {
+    bandmi = false;
+    akkauntniChiz();
+  }
+}
+
+/* Google bilan kirish */
+function googleBilanKir() {
+  formaXatosi("");
+  if (!bulut || bandmi) return;
+  bandmi = true;
+  akkauntniChiz();
+  if (window.Ilova && typeof window.Ilova.googleBilanKirish === "function") {
+    window.Ilova.googleBilanKirish();     // ilova Google oynasini ochadi, javob googleJavob() ga keladi
+    return;
+  }
+  // Saytda kirish oynasi shu bosishning o‘zida ochilishi kerak (aks holda brauzer to‘sadi)
+  bulut.googleOyna()
+    .then(() => xabarKorsat("Akkauntga kirdingiz"))
+    .catch(xato => { if (!JIM_XATOLAR.includes(xato && xato.code)) formaXatosi(bulutXatoMatni(xato)); })
+    .finally(() => { bandmi = false; akkauntniChiz(); });
+}
+
+/* Android ilovasi Google'dan olgan javobni shu yerga yuboradi: { token } yoki { xato } */
+window.googleJavob = function (m) {
+  m = m || {};
+  if (!m.token || !bulut) {
+    bandmi = false;
+    akkauntniChiz();
+    if (m.xato) formaXatosi(m.xato);
+    return;
+  }
+  bulut.googleToken(m.token)
+    .then(() => xabarKorsat("Akkauntga kirdingiz"))
+    .catch(xato => formaXatosi(bulutXatoMatni(xato)))
+    .finally(() => { bandmi = false; akkauntniChiz(); });
+};
+
+/* Pochta va parol bilan kirish yoki ro‘yxatdan o‘tish */
+function pochtaBilan() {
+  formaXatosi("");
+  const email = el.emailKiritish.value.trim();
+  const parol = el.parolKiritish.value;
+  const ism = el.ismKiritish.value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return formaXatosi("Pochta manzilini to‘g‘ri kiriting, masalan: ism@gmail.com");
+  if (!parol) return formaXatosi("Parolni kiriting.");
+  if (kirishUsuli === "royxat" && parol.length < 6) return formaXatosi("Parol kamida 6 belgidan iborat bo‘lsin.");
+  if (!bulut) return;
+  band(async () => {
+    try {
+      if (kirishUsuli === "royxat") {
+        foydalanuvchi = await bulut.pochtaBilanRoyxat(email, parol, ism);   // ism darhol ko‘rinsin
+        xabarKorsat("Akkaunt ochildi. Xush kelibsiz!");
+      } else {
+        await bulut.pochtaBilanKirish(email, parol);
+        xabarKorsat("Akkauntga kirdingiz");
+      }
+      el.parolKiritish.value = "";
+    } catch (xato) {
+      formaXatosi(bulutXatoMatni(xato));
+    }
+  });
+}
+
+/* Parolni tiklash havolasini pochtaga yuboradi */
+function parolniTiklash() {
+  formaXatosi("");
+  const email = el.emailKiritish.value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return formaXatosi("Avval pochta manzilingizni yozing, keyin shu tugmani bosing.");
+  if (!bulut) return;
+  band(async () => {
+    try {
+      await bulut.parolniTiklash(email);
+      xabarKorsat("Parolni tiklash havolasi pochtangizga yuborildi.");
+    } catch (xato) {
+      formaXatosi(bulutXatoMatni(xato));
+    }
+  });
+}
+
+/* Akkauntdan chiqish (shu qurilmadagi hisob o‘chmaydi) */
+async function chiqish() {
+  if (!bulut || !foydalanuvchi) return;
+  await band(async () => {
+    await sinxronla();                    // oxirgi o‘zgarishlar bulutga yozilib qolsin
+    try { await bulut.chiqish(); } catch (xato) { /* baribir chiqamiz */ }
+    if (window.Ilova && typeof window.Ilova.googledanChiqish === "function") window.Ilova.googledanChiqish();
+  });
+  xabarKorsat("Akkauntdan chiqdingiz. Hisob shu qurilmada qoladi.");
+}
+
+/* Akkauntni butunlay o‘chirish (Google Play talabi: ilovaning o‘zida bo‘lishi kerak) */
+async function akkauntniOchir() {
+  if (!bulut || !foydalanuvchi) return;
+  // Firebase akkauntni o‘chirish uchun yaqinda kirgan bo‘lishni talab qiladi
+  if (Date.now() - foydalanuvchi.kirganVaqt > 4 * 60 * 1000) {
+    const ha = await soraymiz(
+      "Xavfsizlik uchun avval akkauntdan chiqib, qaytadan kiring. Keyin «Akkauntni o‘chirish»ni yana bosing.",
+      "Chiqish"
+    );
+    if (ha) await chiqish();
+    return;
+  }
+  const ha = await soraymiz(
+    "Akkaunt va bulutdagi hisob butunlay o‘chirilsinmi? Buni qaytarib bo‘lmaydi. Shu qurilmadagi hisob o‘chmaydi, Google Play'dagi Pro xaridi esa shu telefonda saqlanib qoladi.",
+    "Ha, o‘chirish",
+    true
+  );
+  if (!ha) return;
+  await band(async () => {
+    try {
+      await bulut.akkauntniOchir();
+      if (window.Ilova && typeof window.Ilova.googledanChiqish === "function") window.Ilova.googledanChiqish();
+      xabarKorsat("Akkaunt o‘chirildi.");
+    } catch (xato) {
+      xabarKorsat(bulutXatoMatni(xato));
+    }
+  });
+}
+
+
+/* ---------- J) MENYU: TASBEH · HISOB · PROFIL ----------
+   Bo‘lim manzilning # qismida turadi (#tasbeh, #hisob, #profil): sahifani yangilasangiz
+   ham o‘sha bo‘lim ochiladi. Bo‘lim almashishi brauzer tarixiga yozilmaydi, shuning uchun
+   telefonda «orqaga» bosilganda avval Tasbeh ochiladi, keyin ilova yopiladi. */
+const OYNALAR = ["tasbeh", "hisob", "profil"];
+let joriyOyna = "";
+
+function oynaniOch(nom) {
+  if (!OYNALAR.includes(nom)) nom = "tasbeh";
+  const almashdi = nom !== joriyOyna;
+  joriyOyna = nom;
+  document.querySelectorAll(".oyna").forEach(o => { o.hidden = o.dataset.oyna !== nom; });
+  el.menyu.querySelectorAll(".menyu-tugma").forEach(t => {
+    if (t.dataset.oyna === nom) t.setAttribute("aria-current", "page");
+    else t.removeAttribute("aria-current");
+  });
+  if (location.hash !== "#" + nom) {
+    try { history.replaceState(null, "", "#" + nom); } catch (xato) { /* ba’zi muhitlarda tarix yopiq */ }
+  }
+  if (almashdi) window.scrollTo(0, 0);
+}
+
+/* Android ilovasida «orqaga» tugmasi: avval ochiq oyna yopiladi, keyin Tasbeh'ga qaytiladi.
+   true — sahifa o‘zi hal qildi, false — ilova yopilishi mumkin */
+window.orqagaBosildi = function () {
+  if (el.proOyna.open) { el.proOyna.close(); return true; }
+  if (el.dialog.open) { el.dialog.close("yoq"); return true; }
+  if (joriyOyna !== "tasbeh") { oynaniOch("tasbeh"); return true; }
+  return false;
+};
+
+
+/* ---------- K) KO‘RINISH VA KUNLIK ESLATMA ---------- */
+
+/* Mavzu (avto, kunduzgi, tungi) va rangni sahifaga qo‘llaydi. Rang — Pro */
+function mavzuniQoy() {
+  const ildiz = document.documentElement;
+  const s = holat.sozlamalar;
+  if (s.mavzu === "kun" || s.mavzu === "tun") ildiz.dataset.mavzu = s.mavzu;
+  else delete ildiz.dataset.mavzu;
+  const rang = proBormi() ? s.rang : "zumrad";
+  if (rang !== "zumrad" && RANGLAR.some(r => r.id === rang)) ildiz.dataset.rang = rang;
+  else delete ildiz.dataset.rang;
+  // Brauzerning yuqori paneli va Android ilovasining fon rangi sahifaga mos bo‘lsin
+  const uslub = getComputedStyle(ildiz);
+  const fon = uslub.getPropertyValue("--fon").trim();
+  const qorongi = uslub.colorScheme === "dark";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", fon));
+  if (window.Ilova && typeof window.Ilova.fonRangi === "function") window.Ilova.fonRangi(fon, qorongi);
+}
+
+/* Eslatma faqat Android ilovasida ishlaydi (telefon bildirishnomasi) */
+function eslatmaMumkin() {
+  return Boolean(window.Ilova && typeof window.Ilova.eslatmaQoy === "function");
+}
+
+/* Sozlamaga qarab ilovaga eslatmani qo‘yish yoki olib tashlashni aytadi */
+function eslatmaniTatbiqEt() {
+  if (!eslatmaMumkin()) return;
+  const [soat, daqiqa] = String(holat.sozlamalar.eslatmaVaqt || "20:00").split(":").map(Number);
+  window.Ilova.eslatmaQoy(Boolean(holat.sozlamalar.eslatma && proBormi()), soat || 0, daqiqa || 0);
+}
+
+/* Ilova javobi: bildirishnomaga ruxsat berilmagan bo‘lsa, eslatma o‘chiriladi */
+window.eslatmaJavob = function (m) {
+  if (m && m.ruxsatYoq) {
+    holat.sozlamalar.eslatma = false;
+    saqlash();
+    chizish();
+    xabarKorsat("Eslatma uchun bildirishnomaga ruxsat kerak. Telefon sozlamalarida ruxsat bering.");
+  } else if (m && m.qoyildi) {
+    xabarKorsat(`Eslatma har kuni soat ${holat.sozlamalar.eslatmaVaqt} da`);
+  }
+};
+
+
 /* ---------- G) TUGMALARNI ULASH VA ISHGA TUSHIRISH ---------- */
 
-/* id si bor hamma elementni el obyektiga yig‘adi: el.raqam, el.tasbeh ... */
+/* id si bor hamma elementni el obyektiga yig‘adi: el.raqam, el.tasbehDoira ... */
 function elementlarniTop() {
   document.querySelectorAll("[id]").forEach(e => { el[e.id] = e; });
 }
@@ -1655,9 +2850,32 @@ function tugmalarniYasash() {
     t.type = "button";
     t.className = "maqsad";
     t.dataset.marra = hajm;
-    t.textContent = formatla(hajm);
+    t.innerHTML = formatla(hajm) + (PRO_MARRALAR.includes(hajm) ? " " + QULF_SVG : "");
     t.addEventListener("click", () => marraHajminiTanla(hajm));
     el.marraTugmalari.appendChild(t);
+  });
+
+  // Ranglar (Profil → Ko‘rinish). Zumrad bepul, qolganlari Pro
+  RANGLAR.forEach(r => {
+    const t = document.createElement("button");
+    t.type = "button";
+    t.className = "rang";
+    t.dataset.rang = r.id;
+    t.setAttribute("role", "radio");
+    t.setAttribute("aria-checked", "false");
+    t.innerHTML = `<span class="rang-doira" style="--r-kun: ${r.kun}; --r-tun: ${r.tun}"></span><span>${r.nomi}</span>`
+      + (r.id === "zumrad" ? "" : QULF_SVG);
+    t.addEventListener("click", () => {
+      if (r.id !== "zumrad" && !proBormi()) {
+        proTaklif("rang");
+        return;
+      }
+      holat.sozlamalar.rang = r.id;
+      saqlash();
+      mavzuniQoy();
+      chizish();
+    });
+    el.ranglar.appendChild(t);
   });
 }
 
@@ -1671,6 +2889,11 @@ function qurilmaImkoniyatlari() {
     el.sozEkran.disabled = true;
     el.ekranIzoh.textContent = "Bu brauzerda mavjud emas";
   }
+  if (!eslatmaMumkin()) {
+    el.eslatmaYoq.disabled = true;
+    el.eslatmaVaqt.disabled = true;
+    el.eslatmaIzoh.textContent = "Eslatma Android ilovasida ishlaydi";
+  }
 }
 
 /* Sayt o‘z manzilida (GitHub Pages) ochilganda: telefonga o‘rnatish (PWA),
@@ -1678,8 +2901,12 @@ function qurilmaImkoniyatlari() {
 function ilovaImkoniyatlari() {
   if (window.Ilova) {                     // Android ilovasining ichida bular kerak emas
     el.ornatishIzoh.hidden = true;
+    el.maxfiylikHavola.href = "https://quvonchbek99.github.io/istigfor/maxfiylik.html";
+    el.ochirishHavola.href = "https://quvonchbek99.github.io/istigfor/akkauntni-ochirish.html";
+    if (typeof window.Ilova.versiya === "function") el.versiyaMatn.textContent = "Android ilovasi " + window.Ilova.versiya();
     return;
   }
+  el.versiyaMatn.textContent = "Veb-versiya";
   if (location.protocol !== "https:") return;
   fetch("manifest.webmanifest", { method: "HEAD" }).then((javob) => {
     if (!javob.ok) return;
@@ -1700,12 +2927,16 @@ function ilovaImkoniyatlari() {
 
 /* Barcha tugma va klavishlarga vazifa biriktiradi */
 function hodisalarniUlash() {
-  el.tasbeh.addEventListener("click", sanash);
+  el.tasbehDoira.addEventListener("click", sanash);
   el.orqaga.addEventListener("click", bittaOrqaga);
   el.qaytadan.addEventListener("click", davraniQaytadan);
   el.ochirishTugmasi.addEventListener("click", hammasiniOchirish);
   el.yangiMarraTugmasi.addEventListener("click", yangiMarra);
-  el.ovozTugmasi.addEventListener("click", () => (ovozFaol ? ovozniToxtat() : ovozniBoshla()));
+  el.ovozTugmasi.addEventListener("click", () => {
+    if (ovozFaol) return ovozniToxtat();
+    if (!proBormi()) return proTaklif("ovoz");     // ovoz bilan sanash — Pro
+    ovozniBoshla();
+  });
   el.ovozUsullari.querySelectorAll("button").forEach(t => t.addEventListener("click", () => {
     holat.sozlamalar.ovozUsuli = t.dataset.usul;
     saqlash();
@@ -1743,9 +2974,94 @@ function hodisalarniUlash() {
     }
   });
 
+  // Menyu va ichki havolalar (#tasbeh, #hisob, #profil)
+  document.addEventListener("click", (e) => {
+    const havola = e.target.closest('a[href^="#"]');
+    if (!havola) return;
+    const nom = havola.getAttribute("href").slice(1);
+    if (!OYNALAR.includes(nom)) return;
+    e.preventDefault();
+    oynaniOch(nom);
+    // Sichqoncha yoki barmoq bilan bosilganda havoladan fokus olinadi, aks holda
+    // keyin bosilgan Space sanash o‘rniga sahifani aylantirib yuboradi
+    if (e.detail > 0) havola.blur();
+  });
+  window.addEventListener("hashchange", () => oynaniOch(location.hash.slice(1)));
+
+  // Grafik davri: 7 kun (bepul), 30 kun va 12 oy (Pro)
+  el.davrlar.querySelectorAll("button").forEach(t => t.addEventListener("click", () => {
+    const davr = Number(t.dataset.davr);
+    if (davr !== 7 && !proBormi()) return proTaklif("stat");
+    holat.sozlamalar.grafikDavr = davr;
+    saqlash();
+    grafikniChiz();
+  }));
+
+  // Pro
+  document.querySelectorAll("[data-pro]").forEach(t => t.addEventListener("click", () => proTaklif(t.dataset.pro)));
+  el.proOynaYop.addEventListener("click", () => el.proOyna.close());
+  el.proOynaOl.addEventListener("click", proniSotibOl);
+  el.proOlTugma.addEventListener("click", () => {
+    if (ilovaBillingBormi()) window.Ilova.proSotibOl();
+    else window.open(PLAY_HAVOLA, "_blank", "noopener");
+  });
+  el.proTiklashTugma.addEventListener("click", () => {
+    if (window.Ilova && typeof window.Ilova.proniTekshir === "function") {
+      window.Ilova.proniTekshir();
+      xabarKorsat("Google Play'dagi xaridlar tekshirilmoqda…");
+    }
+  });
+
+  // Akkaunt
+  el.googleTugma.addEventListener("click", googleBilanKir);
+  el.tabKirish.addEventListener("click", () => { kirishUsuli = "kirish"; formaXatosi(""); akkauntniChiz(); });
+  el.tabRoyxat.addEventListener("click", () => { kirishUsuli = "royxat"; formaXatosi(""); akkauntniChiz(); });
+  el.pochtaTugma.addEventListener("click", pochtaBilan);
+  el.pochtaForma.addEventListener("submit", (e) => { e.preventDefault(); pochtaBilan(); });
+  [el.ismKiritish, el.emailKiritish, el.parolKiritish].forEach(k => k.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      pochtaBilan();
+    }
+  }));
+  el.parolUnutdim.addEventListener("click", parolniTiklash);
+  el.chiqishTugma.addEventListener("click", chiqish);
+  el.sinxTugma.addEventListener("click", () => sinxronla());
+  el.akkauntOchirTugma.addEventListener("click", akkauntniOchir);
+  el.akkauntQayta.addEventListener("click", () => bulutniYukla(true));
+
+  // Ko‘rinish: mavzu
+  el.mavzular.querySelectorAll("button").forEach(t => t.addEventListener("click", () => {
+    holat.sozlamalar.mavzu = t.dataset.mavzu;
+    saqlash();
+    mavzuniQoy();
+    chizish();
+  }));
+  const tungiRejim = window.matchMedia("(prefers-color-scheme: dark)");
+  if (typeof tungiRejim.addEventListener === "function") tungiRejim.addEventListener("change", mavzuniQoy);
+
+  // Kunlik eslatma (Pro, Android ilovasida)
+  el.eslatmaYoq.addEventListener("change", () => {
+    if (!proBormi()) {
+      el.eslatmaYoq.checked = false;
+      proTaklif("eslatma");
+      return;
+    }
+    holat.sozlamalar.eslatma = el.eslatmaYoq.checked;
+    saqlash();
+    eslatmaniTatbiqEt();
+  });
+  el.eslatmaVaqt.addEventListener("change", () => {
+    if (!el.eslatmaVaqt.value) return;
+    holat.sozlamalar.eslatmaVaqt = el.eslatmaVaqt.value;
+    saqlash();
+    eslatmaniTatbiqEt();
+  });
+
   // Klaviatura: Space yoki Enter — sanash, Backspace — oxirgisini bekor qilish
   document.addEventListener("keydown", (e) => {
-    if (el.dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (el.dialog.open || el.proOyna.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (joriyOyna !== "tasbeh") return;
     if (e.key === "Backspace" && !e.target.closest("input, textarea")) {
       e.preventDefault();
       bittaOrqaga();
@@ -1778,8 +3094,9 @@ function hodisalarniUlash() {
     if (document.visibilityState === "visible") {
       chizish();
       ekranniYoqiqTut();
-    } else if (ovozFaol && !window.Ilova) {
-      ovozniToxtat();                          // boshqa oynaga o‘tilganda brauzer mikrofonni baribir yopadi
+    } else {
+      if (ovozFaol && !window.Ilova) ovozniToxtat();   // boshqa oynaga o‘tilganda brauzer mikrofonni baribir yopadi
+      if (sinxTaymeri) sinxronla();                    // kutilayotgan o‘zgarishlar bulutga darhol yozilsin
     }
   });
 
@@ -1787,7 +3104,11 @@ function hodisalarniUlash() {
   window.addEventListener("storage", (e) => {
     if (e.key === SAQLASH_KALITI) {
       holat = yuklash();
+      mavzuniQoy();
       chizish();
+    } else if (e.key === PRO_KALITI) {
+      pro = proniOqi();
+      proOzgardi();
     }
   });
 
@@ -1799,12 +3120,18 @@ function hodisalarniUlash() {
 elementlarniTop();
 donalarniYasash();
 tugmalarniYasash();
-grafikniYasash();
 qurilmaImkoniyatlari();
 hodisalarniUlash();
+oynaniOch(location.hash.slice(1));
+proniChiz();
+mavzuniQoy();
 chizish();
+akkauntniChiz();
 ekranniYoqiqTut();
 ilovaImkoniyatlari();
+eslatmaniTatbiqEt();
+bulutniYukla();                                   // akkaunt qismi (internet kerak)
+if (window.Ilova && typeof window.Ilova.proniTekshir === "function") window.Ilova.proniTekshir();
 </script>
 </body>
 </html>

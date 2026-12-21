@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8+ belgisi: zumrad fon, oq yulduz; Android 13+ da telefon mavzusiga mos rangda ham chiqadi -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/belgi_fon" />
+    <foreground android:drawable="@drawable/ic_belgi_old" />
+    <monochrome android:drawable="@drawable/ic_belgi_old" />
+</adaptive-icon>

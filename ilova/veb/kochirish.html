@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- Faqat bir marta, 1.3 versiyaga yangilanganda ochiladi: eski versiya hisobini (file:// xotirasidagi)
+     o‘qib, ilovaga beradi. Keyin ilova asosiy sahifani ochadi va hisob o‘sha yerga ko‘chiriladi. -->
+<html lang="uz"><head><meta charset="UTF-8"><meta name="color-scheme" content="light dark"></head>
+<body>
+<script>
+  let eski = "";
+  try { eski = localStorage.getItem("istigfor-sanagich-v1") || ""; } catch (xato) { eski = ""; }
+  window.Ilova.eskiHolatniSaqla(eski);
+</script>
+</body></html>

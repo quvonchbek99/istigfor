@@ -1,8 +1,8 @@
 /* Service worker: saytni telefonga o‘rnatilgan ilova kabi internetsiz ham ochadi.
    Har safar avval internetdan yangi nusxa olinadi va xotiraga (keshga) yoziladi;
    internet bo‘lmasa, xotiradagi nusxa ko‘rsatiladi. */
-const KESH = "istigfor-v1";
-const ASOSIY_FAYLLAR = ["./", "index.html", "manifest.webmanifest", "ikonka-192.png", "ikonka-512.png"];
+const KESH = "istigfor-v2";
+const ASOSIY_FAYLLAR = ["./", "index.html", "bulut.js", "manifest.webmanifest", "ikonka-192.png", "ikonka-512.png"];
 
 // O‘rnatilganda: asosiy fayllarni oldindan saqlab qo‘yish
 self.addEventListener("install", (hodisa) => {
@@ -18,9 +18,11 @@ self.addEventListener("activate", (hodisa) => {
   self.clients.claim();
 });
 
-// Har bir so‘rov: avval internet, bo‘lmasa xotira
+// Har bir so‘rov: avval internet, bo‘lmasa xotira.
+// Boshqa saytlarga so‘rovlar (Google akkaunt, Firebase, shriftlar) keshlanmaydi
 self.addEventListener("fetch", (hodisa) => {
   if (hodisa.request.method !== "GET") return;
+  if (new URL(hodisa.request.url).origin !== self.location.origin) return;
   hodisa.respondWith(
     fetch(hodisa.request)
       .then((javob) => {

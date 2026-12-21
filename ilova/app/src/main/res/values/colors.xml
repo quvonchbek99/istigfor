@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ilova belgisining foni (saytning asosiy zumrad rangi) -->
+    <color name="belgi_fon">#007A5E</color>
+</resources>

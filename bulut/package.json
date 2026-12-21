@@ -1,0 +1,12 @@
+{
+  "name": "istigfor-bulut",
+  "private": true,
+  "description": "Istig‘for sanagichi: akkaunt va bulutda saqlash (Firebase) — bulut.js shu yerdan yig‘iladi",
+  "scripts": {
+    "qurish": "esbuild manba.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=../bulut.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.5.1"
+  }
+}

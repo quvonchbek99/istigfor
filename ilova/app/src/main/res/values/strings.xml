@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Telefon ekranida ilova belgisining ostida yoziladigan nom -->
+    <string name="nomi">Istig‘for</string>
+    <!-- Kunlik eslatma -->
+    <string name="eslatma_kanal">Kunlik eslatma</string>
+    <string name="eslatma_kanal_izoh">Har kuni belgilangan vaqtda istig‘forni eslatadi</string>
+    <string name="eslatma_sarlavha">Istig‘for vaqti</string>
+    <string name="eslatma_matn">Bugun istig‘for aytdingizmi? «Astag‘firulloh» — bir davra 33 marta.</string>
+</resources>

@@ -1,8 +1,17 @@
-# Ilova yig‘ilayotganda paydo bo‘ladigan vaqtinchalik papkalar
+# Android ilovasi yig‘ilayotganda paydo bo‘ladigan vaqtinchalik papkalar
+ilova/.gradle/
 ilova/build/
-ilova/gen/
-ilova/obj/
-ilova/assets/
+ilova/app/build/
+ilova/app/src/main/assets/
+ilova/local.properties
+.kotlin/
+
+# bulut.js ni yig‘ish uchun yuklanadigan kutubxonalar
+bulut/node_modules/
+bulut/package-lock.json
+
+# Google Play uchun fayl (AAB) repoga qo‘yilmaydi, alohida yuklanadi
+*.aab
 
 # Imzo kaliti hech qachon repoga yuklanmaydi
 *.jks

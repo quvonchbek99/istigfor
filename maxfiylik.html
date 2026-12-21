@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Maxfiylik siyosati — Istig‘for sanagichi</title>
+<meta name="description" content="Istig‘for sanagichi ilovasi va saytining maxfiylik siyosati: qanday ma’lumot saqlanadi va uni qanday o‘chirish mumkin.">
+<style>
+  /* Asosiy saytdagi ranglar: kunduzgi va tungi mavzu */
+  :root { --fon: #edf2ef; --sirt: #fbfcfb; --matn: #14231e; --xira: #56665f; --yashil: #007a5e; --chiziq: #d9e0dc; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fon: #0b1412; --sirt: #12201c; --matn: #e3ece8; --xira: #93a59e; --yashil: #34a886; --chiziq: #2a3833; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fon); color: var(--matn); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 56px; }
+  article { background: var(--sirt); border: 1px solid var(--chiziq); border-radius: 18px; padding: 22px 22px 8px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 26px 0 8px; }
+  p, li { margin: 0 0 10px; }
+  ul { padding-left: 22px; margin: 0 0 10px; }
+  .xira { color: var(--xira); font-size: 14px; }
+  a { color: var(--yashil); font-weight: 600; }
+  .orqaga { display: inline-block; margin-bottom: 16px; }
+  hr { border: 0; border-top: 1px solid var(--chiziq); margin: 28px 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="orqaga" href="./">← Istig‘for sanagichi</a>
+  <article>
+    <h1>Maxfiylik siyosati</h1>
+    <p class="xira">«Istig‘for sanagichi» sayti va Android ilovasi. Oxirgi o‘zgarish: 2026-yil 21-dekabr.</p>
+
+    <p>Bu ilova istig‘for duolarini sanash uchun. Biz faqat ilova ishlashi uchun kerak bo‘lgan ma’lumotni saqlaymiz, uni sotmaymiz va reklama uchun ishlatmaymiz. Ilovada reklama ham, kuzatuv (analitika) ham yo‘q.</p>
+
+    <h2>1. Telefoningizda saqlanadigan ma’lumot</h2>
+    <p>Sanoqlar (bugungi, kunlik, umumiy hisob, marralar) va sozlamalar telefoningizning yoki brauzeringizning xotirasida saqlanadi. Akkauntga kirmasangiz, bu ma’lumot hech qayerga yuborilmaydi.</p>
+
+    <h2>2. Akkaunt ochsangiz</h2>
+    <p>Akkaunt ixtiyoriy. Uni Google yoki pochta (email) va parol bilan ochish mumkin. Akkaunt uchun quyidagilar saqlanadi:</p>
+    <ul>
+      <li>pochta manzilingiz va ismingiz (Google bilan kirsangiz, Google profil rasmingiz havolasi ham);</li>
+      <li>Pro sotib olinganmi yoki yo‘qmi (xarid holati);</li>
+      <li>Pro bilan «Bulutda saqlash» ishlaganda: sanoqlaringiz va sozlamalaringiz nusxasi, shunda telefon almashsa ham hisob yo‘qolmaydi.</li>
+    </ul>
+    <p>Bu ma’lumot Google Firebase xizmatlarida (Firebase Authentication va Cloud Firestore) saqlanadi, ma’lumotlar bazasi Yevropada (Frankfurt) joylashgan. Uni faqat akkaunt egasi ko‘ra oladi. Parolingizni biz ko‘rmaymiz: uni Firebase himoyalangan holda saqlaydi.</p>
+
+    <h2>3. To‘lov (Pro)</h2>
+    <p>Pro bir marta, Google Play orqali sotib olinadi. To‘lov ma’lumotlari (karta raqami va boshqalar) bizga kelmaydi: ularni faqat Google Play ko‘radi. Ilova Google Play'dan faqat Pro sotib olinganini bilib oladi.</p>
+
+    <h2>4. Mikrofon (ovoz bilan sanash)</h2>
+    <ul>
+      <li>«Ovoz bo‘yicha» usuli: mikrofon ovozingizni yozib olmaydi. Telefon faqat ovoz balandligini o‘lchab, har bir aytilgan duoni sanaydi. Ovoz hech qayerga yuborilmaydi va saqlanmaydi.</li>
+      <li>«So‘z bo‘yicha» usuli (sozlamalarda tanlansa): nutqni matnga aylantirish uchun telefoningiz yoki brauzeringizning nutqni tanish xizmati (masalan, Google) ishlatiladi. Bu xizmat o‘z maxfiylik qoidalari bo‘yicha ishlaydi. Ilova faqat tanilgan matndan duolarni sanaydi va matnni saqlamaydi.</li>
+    </ul>
+    <p>Mikrofon faqat siz «Ovoz bilan sanash» tugmasini bosganingizda ishlaydi va ilova yopilganda o‘chadi.</p>
+
+    <h2>5. Bildirishnomalar</h2>
+    <p>Kunlik eslatma (Pro) yoqilsa, eslatma telefoningizning o‘zida rejalashtiriladi. Buning uchun hech qanday ma’lumot yuborilmaydi.</p>
+
+    <h2>6. Ma’lumotni kim ko‘radi</h2>
+    <p>Ma’lumotingizni hech kimga bermaymiz va sotmaymiz. Ilova ishlashi uchun faqat Google xizmatlaridan foydalaniladi: Firebase (akkaunt va bulutda saqlash) va Google Play (to‘lov). Ma’lumot internet orqali shifrlangan holda (HTTPS) uzatiladi.</p>
+
+    <h2>7. Ma’lumotni o‘chirish</h2>
+    <ul>
+      <li>Akkaunt va bulutdagi hisob: ilovada yoki saytda <b>Profil → Akkaunt → «Akkauntni o‘chirish»</b>. Akkaunt va bulutdagi barcha ma’lumot darhol o‘chiriladi. Batafsil: <a href="akkauntni-ochirish.html">akkauntni o‘chirish</a>.</li>
+      <li>Telefondagi hisob: <b>Profil → Sozlamalar → «Barcha hisobni o‘chirish»</b> yoki ilovani o‘chirib tashlash.</li>
+      <li>Ilovaga kira olmasangiz, quyidagi pochtaga yozing: akkauntingiz va ma’lumotlaringiz 30 kun ichida o‘chiriladi.</li>
+    </ul>
+
+    <h2>8. Bolalar</h2>
+    <p>Ilova barcha yoshdagilar uchun mo‘ljallangan va bolalardan ataylab ma’lumot yig‘maydi. Akkaunt ochish shart emas: ilova akkauntsiz ham to‘liq sanaydi.</p>
+
+    <h2>9. O‘zgarishlar va aloqa</h2>
+    <p>Bu siyosat o‘zgarsa, yangisi shu sahifada e’lon qilinadi. Savollar bo‘lsa, yozing: <a href="mailto:quvonchmash12@gmail.com">quvonchmash12@gmail.com</a>. Ishlab chiquvchi: MIIRUZ.</p>
+
+    <hr>
+    <h2 lang="en">Summary in English</h2>
+    <div lang="en">
+      <p>Istig‘for sanagichi is a prayer counter. Counts and settings are stored on your device. If you create an optional account (Google or email/password), we store your email, name, profile photo link, Pro purchase status and, with Pro cloud backup, a copy of your counts and settings in Google Firebase (Authentication and Cloud Firestore, Frankfurt). Payments are handled by Google Play; we never see card details. Voice counting measures loudness on the device and never records or uploads audio; the optional word-recognition mode uses the device's speech recognition service. No ads, no analytics, no data sales or sharing. You can delete your account and cloud data in the app (Profile → Account → Delete account) or by emailing <a href="mailto:quvonchmash12@gmail.com">quvonchmash12@gmail.com</a>.</p>
+    </div>
+  </article>
+</main>
+</body>
+</html>
