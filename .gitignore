@@ -7,7 +7,7 @@ ilova/local.properties
 .kotlin/
 
 # bulut.js ni yig‘ish uchun yuklanadigan kutubxonalar
-bulut/node_modules/
+bulut/node_modules
 bulut/package-lock.json
 
 # Google Play uchun fayl (AAB) repoga qo‘yilmaydi, alohida yuklanadi
